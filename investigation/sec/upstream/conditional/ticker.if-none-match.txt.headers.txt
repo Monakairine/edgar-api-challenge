@@ -1,0 +1,14 @@
+HTTP/2 200 
+accept-ranges: bytes
+content-encoding: gzip
+content-type: text/plain
+etag: "26015-5e8d08d5bd280-gzip"
+last-modified: Fri, 16 Sep 2022 19:41:46 GMT
+server: Apache
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+content-length: 79996
+date: Sat, 28 Nov 2026 12:18:14 GMT
+vary: Accept-Encoding
+

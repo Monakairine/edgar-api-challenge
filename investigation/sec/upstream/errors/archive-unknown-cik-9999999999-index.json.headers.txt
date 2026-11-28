@@ -1,0 +1,13 @@
+HTTP/2 404 
+content-type: text/html; charset=utf-8
+surrogate-control: max-age=300, stale-while-revalidate=120
+last-modified: Sat, 28 Nov 2026 12:20:21 GMT
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+x-akamai-transformed: 0 - 0 -
+cache-control: no-cache, must-revalidate
+date: Sat, 28 Nov 2026 12:20:21 GMT
+content-length: 815
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+

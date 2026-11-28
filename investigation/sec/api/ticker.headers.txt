@@ -1,0 +1,20 @@
+HTTP/2 200 
+content-type: text/plain
+server: Apache
+strict-transport-security: max-age=31556952; includeSubDomains; preload
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: geolocation=(), microphone=(), camera=()
+content-security-policy: frame-ancestors 'self'
+x-frame-options: SAMEORIGIN
+last-modified: Fri, 16 Sep 2022 19:41:46 GMT
+etag: "26015-5e8d08d5bd280-gzip"
+accept-ranges: bytes
+content-encoding: gzip
+x-content-type-options: nosniff
+x-xss-protection: 1; mode=block
+pragma: no-cache
+content-length: 0
+cache-control: no-cache, no-store, no-transform, proxy-revalidate
+date: Sat, 28 Nov 2026 11:28:27 GMT
+vary: Accept-Encoding
+

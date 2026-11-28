@@ -1,0 +1,18 @@
+HTTP/2 200 
+content-type: application/zip
+content-length: 1429559739
+x-amz-id-2: fUV8bBvM6Qfa3dWcMSOeTsCmHMovWXwx0P7NTTFuRPc4teMQ+hNCoAJHqLe+LAf/z7btvCdgGADbVXUqtEzAtcJhTG4RR+O1
+x-amz-request-id: G3FHRQSE5EQ2AYNJ
+server: Express
+x-amz-replication-status: COMPLETED
+last-modified: Sat, 28 Nov 2026 04:13:48 GMT
+etag: "4d57639dac74e7cbad792c02d1046134-171"
+x-amz-server-side-encryption: AES256
+x-amz-version-id: Um1G69mVuEwMsrdp_Bf4Kq.y0q3yDzJx
+accept-ranges: bytes
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+date: Sat, 28 Nov 2026 12:20:52 GMT
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+

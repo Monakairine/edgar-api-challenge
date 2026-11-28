@@ -1,0 +1,10 @@
+HTTP/2 404 
+x-amzn-requestid: 274709ef-2b4d-410d-b0fc-5397d4fefbce
+access-control-allow-origin: *
+x-amz-apigw-id: HjQEFG0SoAMEKtQ=
+x-amzn-trace-id: Root=1-6b0ac6e6-6082c84089222a5a93bd86ef
+content-type: application/xml
+content-length: 321
+date: Sat, 28 Nov 2026 12:19:50 GMT
+strict-transport-security: max-age=31536000 ; preload
+

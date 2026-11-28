@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+  <feed xmlns="http://www.w3.org/2005/Atom">
+    <author>
+      <email>webmaster@sec.gov</email>
+      <name>Webmaster</name>
+    </author>
+    <company-info>
+      <addresses>
+        <address type="mailing">
+          <city>CUPERTINO</city>
+          <state>CA</state>
+          <street1>ONE APPLE PARK WAY</street1>
+          <zip>95014</zip>
+        </address>
+        <address type="business">
+          <city>CUPERTINO</city>
+          <phone>(408) 996-1010</phone>
+          <state>CA</state>
+          <street1>ONE APPLE PARK WAY</street1>
+          <zip>95014</zip>
+        </address>
+      </addresses>
+      <assigned-sic>3571</assigned-sic>
+      <assigned-sic-desc>ELECTRONIC COMPUTERS</assigned-sic-desc>
+      <assigned-sic-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;SIC=3571&amp;owner=include&amp;count=10</assigned-sic-href>
+      <cik>0000320193</cik>
+      <cik-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000320193&amp;owner=include&amp;count=10</cik-href>
+      <conformed-name>Apple Inc.</conformed-name>
+      <fiscal-year-end>0925</fiscal-year-end>
+      <formerly-names count="3">
+        <names>
+          <date>2007-01-04</date>
+          <name>APPLE COMPUTER INC</name>
+        </names>
+        <names>
+          <date>1997-07-28</date>
+          <name>APPLE COMPUTER INC/ FA</name>
+        </names>
+        <names>
+          <date>2019-08-05</date>
+          <name>APPLE INC</name>
+        </names>
+      </formerly-names>
+      <state-location>CA</state-location>
+      <state-location-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;State=CA&amp;owner=include&amp;count=10</state-location-href>
+      <state-of-incorporation>CA</state-of-incorporation>
+    </company-info>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001628280-16-020309</accession-number>
+        <act>34</act>
+        <file-number>001-36743</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=001-36743&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2016-10-26</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000162828016020309/0001628280-16-020309-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>161953070</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>13 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001628280-16-020309&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001628280-16-020309</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000162828016020309/0001628280-16-020309-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2016-10-26 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001628280-16-020309  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 13 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2016-10-26T16:42:16-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-15-356351</accession-number>
+        <act>34</act>
+        <file-number>001-36743</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=001-36743&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2015-10-28</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312515356351/0001193125-15-356351-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>151180619</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>9 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-15-356351&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-15-356351</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312515356351/0001193125-15-356351-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2015-10-28 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-15-356351  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 9 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2015-10-28T16:31:09-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-14-383437</accession-number>
+        <act>34</act>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2014-10-27</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312514383437/0001193125-14-383437-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>141175110</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>12 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-14-383437&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-14-383437</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312514383437/0001193125-14-383437-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2014-10-27 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-14-383437  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 12 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2014-10-27T17:11:55-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-13-416534</accession-number>
+        <act>34</act>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2013-10-30</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312513416534/0001193125-13-416534-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>131177575</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>11 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-13-416534&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-13-416534</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312513416534/0001193125-13-416534-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2013-10-30 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-13-416534  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 11 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2013-10-29T20:38:28-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-12-444068</accession-number>
+        <act>34</act>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2012-10-31</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312512444068/0001193125-12-444068-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>121171452</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>9 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-12-444068&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-12-444068</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312512444068/0001193125-12-444068-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2012-10-31 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-12-444068  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 9 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2012-10-31T17:07:19-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-11-282113</accession-number>
+        <act>34</act>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2011-10-26</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312511282113/0001193125-11-282113-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>111159350</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>9 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-11-282113&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-11-282113</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312511282113/0001193125-11-282113-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2011-10-26 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-11-282113  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 9 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2011-10-26T16:35:25-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-10-238044</accession-number>
+        <act>34</act>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2010-10-27</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312510238044/0001193125-10-238044-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>101145250</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>13 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-10-238044&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-10-238044</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312510238044/0001193125-10-238044-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2010-10-27 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-10-238044  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 13 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2010-10-27T16:36:21-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K/A" />
+      <content type="text/xml">
+        <accession-number>0001193125-10-012091</accession-number>
+        <act>34</act>
+        <amend>[Amend]</amend>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2010-01-25</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312510012091/0001193125-10-012091-index.htm</filing-href>
+        <filing-type>10-K/A</filing-type>
+        <film-number>10545024</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>5 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-10-012091&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-10-012091</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312510012091/0001193125-10-012091-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2010-01-25 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-10-012091  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 5 MB</summary>
+      <title>10-K/A [Amend]  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2010-01-25T16:25:58-05:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-09-214859</accession-number>
+        <act>34</act>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2009-10-27</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312509214859/0001193125-09-214859-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>091139493</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>3 MB</size>
+        <xbrl_href>https://www.sec.gov/cgi-bin/viewer?action=view&amp;amp;cik=320193&amp;amp;accession_number=0001193125-09-214859&amp;amp;xbrl_type=v</xbrl_href>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-09-214859</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312509214859/0001193125-09-214859-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2009-10-27 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-09-214859  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 3 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2009-10-27T16:18:29-04:00</updated>
+    </entry>
+    <entry>
+      <category label="form type" scheme="https://www.sec.gov/" term="10-K" />
+      <content type="text/xml">
+        <accession-number>0001193125-08-224958</accession-number>
+        <act>34</act>
+        <file-number>000-10030</file-number>
+        <file-number-href>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;filenum=000-10030&amp;owner=include&amp;count=10</file-number-href>
+        <filing-date>2008-11-05</filing-date>
+        <filing-href>https://www.sec.gov/Archives/edgar/data/320193/000119312508224958/0001193125-08-224958-index.htm</filing-href>
+        <filing-type>10-K</filing-type>
+        <film-number>081162315</film-number>
+        <form-name>Annual report [Section 13 and 15(d), not S-K Item 405]</form-name>
+        <size>1 MB</size>
+      </content>
+      <id>urn:tag:sec.gov,2008:accession-number=0001193125-08-224958</id>
+      <link href="https://www.sec.gov/Archives/edgar/data/320193/000119312508224958/0001193125-08-224958-index.htm" rel="alternate" type="text/html" />
+      <summary type="html">&amp;lt;b&amp;gt;Filed:&amp;lt;/b&amp;gt; 2008-11-05 &amp;lt;b&amp;gt;AccNo:&amp;lt;/b&amp;gt; 0001193125-08-224958  &amp;lt;b&amp;gt;Size:&amp;lt;/b&amp;gt; 1 MB</summary>
+      <title>10-K  - Annual report [Section 13 and 15(d), not S-K Item 405]</title>
+      <updated>2008-11-05T06:16:23-05:00</updated>
+    </entry>
+    <id>https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000320193</id>
+    <link href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000320193&amp;owner=include&amp;type=10-K&amp;start=10&amp;count=10" rel="alternate" type="text/html" />
+    <link href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000320193&amp;owner=include&amp;type=10-K&amp;start=10&amp;count=10&amp;output=atom" rel="self" type="application/atom+xml" />
+    <link href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000320193&amp;type=10-K%25&amp;datea=&amp;dateb=&amp;owner=include&amp;count=10&amp;output=atom&amp;start=0" rel="prev" type="application/atom+xml" />
+    <link href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000320193&amp;type=10-K%25&amp;datea=&amp;dateb=&amp;owner=include&amp;count=10&amp;output=atom&amp;start=20" rel="next" type="application/atom+xml" />
+    <title>Apple Inc. (0000320193)</title>
+    <updated>2026-11-28T07:07:14-05:00</updated>
+</feed>
