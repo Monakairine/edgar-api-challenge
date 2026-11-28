@@ -1,0 +1,25 @@
+HTTP/2 301 
+content-length: 0
+location: https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm
+date: Sat, 28 Nov 2026 10:56:04 GMT
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+
+HTTP/2 200 
+content-type: text/html
+x-amz-request-id: SYXPW624JAAHMF76
+x-amz-id-2: Ts4M8nnlrL6WdAILhzAp7RhEXgNIJrdfRXZ5ERyqpcD1pVwwKKVbN/RS0UwlJa00hS3PsrqGO/ATsls92DYuPM/6gUXhdteD
+accept-ranges: bytes
+last-modified: Tue, 03 Nov 2026 13:05:55 GMT
+x-amz-meta-mode: 33188
+x-amz-version-id: 6xY1n_KzXUKoua4XGmevBDnSzBMn9lZH
+x-amz-server-side-encryption: AES256
+x-amz-replication-status: COMPLETED
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+content-encoding: gzip
+content-length: 123599
+date: Sat, 28 Nov 2026 10:56:04 GMT
+vary: Accept-Encoding
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+

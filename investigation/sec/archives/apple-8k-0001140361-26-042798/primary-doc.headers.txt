@@ -1,0 +1,19 @@
+HTTP/2 200 
+content-type: text/html
+x-amz-request-id: 0THQZ6YAT86MJGJQ
+x-amz-id-2: jLaQUFKAiXithrvJhQyNDPCpD2ab0cX8vuaWR5zyss2Rkj4NKHm07yW2/lkV08TSbqFnC8hMiwc=
+accept-ranges: bytes
+last-modified: Mon, 09 Nov 2026 21:31:32 GMT
+x-amz-meta-mode: 33188
+x-amz-version-id: Mj52x3uLwtANZFeKZGsuEHROyLLMeiqY
+x-amz-server-side-encryption: AES256
+x-amz-replication-status: COMPLETED
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+content-encoding: gzip
+content-length: 6317
+date: Sat, 28 Nov 2026 10:56:05 GMT
+vary: Accept-Encoding
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+
