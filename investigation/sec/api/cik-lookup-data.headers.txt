@@ -1,0 +1,26 @@
+HTTP/2 200 
+content-type: text/plain
+server: Apache
+strict-transport-security: max-age=31556952; includeSubDomains; preload
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: geolocation=(), microphone=(), camera=()
+content-security-policy: frame-ancestors 'self'
+x-frame-options: SAMEORIGIN
+x-amz-id-2: yS3upKzcc+4si82ZN3z4H4v8zBjgBxMIVNx2Z35+Rh3vttHPZyFheID4rP2x03QviNVqqWUc6Jo=
+x-amz-request-id: 8HP2BYXR7NGEAH3M
+x-amz-replication-status: COMPLETED
+last-modified: Sat, 28 Nov 2026 04:10:45 GMT
+etag: "18a96e65a781fb145356def6eaf192a6"
+x-amz-server-side-encryption: AES256
+x-amz-meta-mode: 33188
+x-amz-version-id: 2TVv7LvZkrr24DnuN2gFKX2rPAR_f4y0
+accept-ranges: bytes
+x-content-type-options: nosniff
+x-xss-protection: 1; mode=block
+pragma: no-cache
+vary: Accept-Encoding
+content-encoding: gzip
+cache-control: no-cache, no-store, no-transform, proxy-revalidate
+date: Sat, 28 Nov 2026 11:27:49 GMT
+content-length: 20
+

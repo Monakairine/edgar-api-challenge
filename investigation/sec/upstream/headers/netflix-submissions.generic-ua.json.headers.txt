@@ -1,0 +1,12 @@
+HTTP/2 200 
+x-amzn-requestid: a4f6fe19-6253-4dab-9276-0f48a97a9e3d
+access-control-allow-origin: *
+x-amz-apigw-id: HjPtXELQoAMEUdA=
+x-amzn-trace-id: Root=1-6b0ac655-121be17f4ddd649c6d0c2f50
+content-type: application/json
+vary: Accept-Encoding
+content-encoding: gzip
+content-length: 21571
+date: Sat, 28 Nov 2026 12:18:19 GMT
+strict-transport-security: max-age=31536000 ; preload
+

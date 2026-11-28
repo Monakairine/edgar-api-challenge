@@ -1,0 +1,6 @@
+HTTP/2 304 
+content-type: text/html
+last-modified: Tue, 03 Nov 2026 13:05:55 GMT
+date: Sat, 28 Nov 2026 12:18:22 GMT
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+

@@ -1,0 +1,18 @@
+HTTP/2 200 
+server: nginx
+content-type: application/json
+content-length: 180256
+x-content-type-options: nosniff
+last-modified: Mon, 23 Nov 2026 15:08:10 GMT
+content-encoding: gzip
+x-request-id: v-a92e8b2e-e91e-11f1-92aa-8f0ff2ee825f
+x-ah-environment: prod
+x-cache-hits: 37589
+x-age: 219975
+accept-ranges: bytes
+cache-control: max-age=60
+expires: Sat, 28 Nov 2026 11:29:27 GMT
+date: Sat, 28 Nov 2026 11:28:27 GMT
+vary: Accept-Encoding
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+

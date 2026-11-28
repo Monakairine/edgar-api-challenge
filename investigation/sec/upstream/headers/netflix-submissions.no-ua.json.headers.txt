@@ -1,0 +1,13 @@
+HTTP/2 403 
+server: AkamaiGHost
+mime-version: 1.0
+content-length: 2165
+cache-control: no-cache, no-store, must-revalidate
+pragma: no-cache
+expires: 0
+content-type: text/html
+content-encoding: gzip
+date: Sat, 28 Nov 2026 12:18:10 GMT
+vary: Accept-Encoding
+strict-transport-security: max-age=31536000 ; preload
+
