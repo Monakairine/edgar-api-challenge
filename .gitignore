@@ -28,3 +28,7 @@ pnpm-debug.log*
 
 # Task brief (kept locally, not part of the submission)
 *.pdf
+
+# Python bytecode (investigation scripts)
+__pycache__/
+*.pyc

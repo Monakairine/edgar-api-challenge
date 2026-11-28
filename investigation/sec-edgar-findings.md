@@ -1,6 +1,6 @@
 # SEC EDGAR: findings before building the Filings API
 
-Investigation date: 28 Nov 2026. Later the same day, these were added: Q5–Q9 (looking up a company by ticker), Q10–Q13 (listing filings), Q14–Q16 (getting a filing by accession number) and Q17–Q20 (how SEC's servers behave). This was read-only exploration: no application code was written.
+Investigation date: 28 Nov 2026. Later the same day, these were added: Q5–Q9 (looking up a company by ticker), Q10–Q13 (listing filings), Q14–Q16 (getting a filing by accession number) and Q17–Q20 (how SEC's servers behave) and Q21–Q23 (amendments, who files what, and Alphabet's predecessor). This was read-only exploration: no application code was written.
 
 Every response used is saved under [`sec/`](sec/). [`sec/sources.tsv`](sec/sources.tsv) lists each saved file with its source URL, final URL after redirects, HTTP status, size and fetch time. The IDs in brackets ([D1], [R3], …) point to the [Sources](#sources) table at the end. The implementation checklist built from these findings is [`implementation-quirks.md`](implementation-quirks.md).
 
@@ -35,6 +35,9 @@ Every response used is saved under [`sec/`](sec/). [`sec/sources.tsv`](sec/sourc
 | Q18 | Is there a rate limit? | **10 requests per second** per user. Above it, the IP is limited until the rate has stayed below it for 10 minutes. No response carries rate-limit headers, so the client must throttle itself. The rate-limited response wasn't tested. | D2, D3, D13, R40–R45 | Verified (docs); the response itself: Assumption |
 | Q19 | What errors come back for an unknown company or filing? | Always **404, never JSON**: XML `NoSuchKey` from data.sec.gov (no input validation), and XML or HTML in the archives depending on the path. A non-company CIK returns 200. HEAD matches GET. | R13, R42, R43, F10 | Verified (data) |
 | Q20 | How often does the data change? | Submissions: in real time with each filing, so every few minutes for Goldman on business days, never at weekends. Archives: written once. Daily index: about 22:00 ET. Bulk ZIPs: nightly, around 23:15 ET rather than the documented 3 a.m. Ticker files: no schedule. Ticker files and archives support `If-Modified-Since` (304); submissions don't. | D1, D4, R3, R15, R19, R41, R44, R45 | Verified (docs + data) |
+| Q21 | What are amendments? Should `10-K` also match `10-K/A`? | A filing that changes an earlier one, marked by `/A` [D7]. 1.8% of filings; mostly 13D/13G updates. The 10-K/As read are partial patches, not replacements, and nothing links an amendment to its original. Including them in a `10-K` filter is a design choice. | D7, R3, R15, F14, F15 | Verified (docs + data) |
+| Q22 | Can we tell types of filings apart, and who filed each? | By form type, yes; SEC groups forms by who files them. Per filing, the header names the filer; the company's own `fileNumber` hints at its role. For five of the six, 68–92% of listed filings were filed by others about them. | D7, D8, R3, R15, F2–F5, F10–F13 | Verified (docs + data); the `fileNumber` rule in general: Assumption |
+| Q23 | Should Alphabet include Google Inc.'s pre-2015 filings? (re-check of Q8) | An edge case: only Alphabet has a predecessor CIK. SEC doesn't link the CIKs (only the 8-K12B's text does), there's no clean cut-off date, 6 filings overlap, and links need each filing's own CIK. Current CIK only keeps it literal; Google's history can be added later as an explicit option. | R3, R12, R15, R26, F16, F17 | Verified (data); the trade-offs are inference |
 
 ---
 
@@ -584,6 +587,7 @@ Status: Assumption (inference from the findings above).
 | Across the 7 filings with a saved header, **every CIK named as a party listed the filing (12 of 12)**. Of the 3 submitter CIKs that weren't parties, none did (0 of 3). | R3, R15, R22–R25, F2–F5, F10–F13 | Verified (data), 7 filings |
 | The two shared filings not fetched fit the same pattern. Goldman Sachs & Co (`769993`) also lists the Form 3 (`…-12-000341`), but not the 13G/A (`…-06-000242`). Their headers weren't fetched. | R15, R23 | Verified (data); the roles: Assumption |
 | efts `ciks` for the shared Form 4 lists the same three CIKs as its header. | R21, F12 | Verified (data), 1 filing |
+| **A shared filing has more than one valid document link.** The shared Form 4's primary document returns 200 under Meta's CIK (`/data/1326801/…`) and under Goldman's (`/data/886982/…`). So a response showing one link must pick the CIK by a fixed rule. | F12 | Verified (data), 1 filing |
 | SEC's daily index has one row per (CIK, filing). On 27 Nov 2026, **946 of 3,569 filings were listed under two or more CIKs**, up to 13. The submitter's CIK was among the listed CIKs for only 723 of the 3,569. The index also repeats 62 (CIK, filing) rows exactly, so count distinct pairs. | R16 | Verified (data), one day |
 | A person can be a filer: the insider's own submissions (`entityType` `"other"`, 487 filings) list the Form 4 alongside Apple's. | R22 | Verified (data) |
 | **General rule:** a filing is listed and stored under every CIK in a party block of its header (`FILER`, `ISSUER`, `REPORTING-OWNER`, `SUBJECT-COMPANY`, `FILED-BY`), and not under the submitter unless it is one of them. Roles not seen here, as in asset-backed or fund filings, weren't checked. | R3, R15, R16, R21–R25, F2–F5, F10–F13 | Verified (data) for 7 filings; as a general rule: Assumption, not documented by SEC |
@@ -702,6 +706,98 @@ Q17–Q20 cover how SEC's servers behave: which headers they require, the rate l
 
 ---
 
+## Follow-up: amendments and who files what
+
+### Q21. What are amendments? Should a `10-K` filter also match `10-K/A`?
+
+**Answer:** An amendment changes a filing that's already on EDGAR. SEC marks it by adding `/A` to the original's form type, so `10-K/A` amends a `10-K` [D7]. In the six companies' full histories, 2,043 filings (1.8%) are amendments, across 22 `/A` form types [R3, R15]. Most aren't corrections to reports. They're updates to ownership schedules (`SC 13G/A`, `SC 13D/A`), where a holder reports a change in its stake. Annual and quarterly report amendments are rare: 13 `10-K/A` and 4 `10-Q/A`. **The two 10-K/As I read are partial.** Each restates only one piece of the original and says it must be read together with it [F14, F15]. So a `10-K/A` usually complements its `10-K` rather than replacing it. Whether a `10-K` filter should also return `10-K/A` stays a design choice (open question 1). Note that the submissions data doesn't link an amendment to the filing it amends.
+
+| Amendment form | Filings | Original form in the same histories | What it is |
+|---|---|---|---|
+| `SC 13G/A` | 1,110 | `SC 13G`: 554 | Change to a passive 5% holder's report |
+| `SC 13D/A` | 346 | `SC 13D`: 64 | Change to an active 5% holder's report |
+| `SCHEDULE 13G/A` | 219 | `SCHEDULE 13G`: 209 | The same form under its newer name (Q2) |
+| `4/A` | 118 | `4`: 15,313 | Correction to an insider's transaction report |
+| `13F-HR/A` | 75 | `13F-HR`: 186 | Change to an institutional manager's holdings report |
+| `3/A` | 36 | `3`: 424 | Correction to an insider's initial holdings report |
+| `8-K/A` | 22 | `8-K`: 1,526 | Change to a current report |
+| `10-K/A` | 13 | `10-K`: 131 | Change to an annual report |
+| `10-Q/A` | 4 | `10-Q`: 422 | Change to a quarterly report |
+| 13 other `/A` types | 100 | | e.g. `S-1/A`, `144/A`, `S-3/A`, `SC TO-I/A` |
+
+Sources: D7, R3, R15. Status: the counts are Verified (data); the "What it is" column follows SEC's form names (D7, D8) and is otherwise an Assumption.
+
+| Finding | Source | Status |
+|---|---|---|
+| A `/A` suffix marks an amendment: `10-K/A` amends a `10-K`. | D7 | Verified (docs) |
+| **No field links an amendment to its original.** Matching on company, base form and `reportDate` found the original 10-K for all 13 `10-K/A`s, and the original 10-Q for 3 of 4 `10-Q/A`s. The fourth, Apple's from 1997, has a `reportDate` equal to its filing date and no primary document. | R3, R15 | Verified (data); matching this way is an inference |
+| 10-K/As came between 1 day and 3 months after the original. Alphabet's 2018 10-K/A was filed the day after its 10-K; Meta's 2015 one three months after. | R3, R15 | Verified (data) |
+| **Alphabet's 10-K/A** (`0001193125-19-028757`) re-files only the auditor's consent (Exhibit 23.01), because a signature was missing. It says it doesn't change the financial statements or any other disclosure. | F14 | Verified (data), 1 filing |
+| **Meta's 10-K/A** (`0001326801-16-000063`) adds only Part III (Items 10–14: directors, executive pay, ownership, related transactions). That part was left out of the 10-K, to be taken from the proxy statement. It restates those items and changes nothing else. | F15 | Verified (data), 1 filing |
+| The `primaryDocDescription` of a 10-K/A is either `"10-K/A"` or `"AMENDMENT NO. 1 TO FORM 10-K"`, so it isn't a reliable way to spot amendments; the form type is. | R3, R15 | Verified (data) |
+| **Prefix matching catches more than amendments.** `startsWith("10-K")` would also match `10-K405`: 7 filings, an annual-report variant used until the early 2000s. `startsWith("8-K")` would also match `8-K12B` (1). | R3, R15 | Verified (data); what `10-K405` is: Assumption |
+| **Some amendments don't use `/A`.** `POS AM` (11), `S-8 POS` (26), `POSASR` (25) and `POS EX` (9) appear to be post-effective amendments to registration statements; `DEFR14A` and `PRER14A` revised proxy statements. Conversely, `DEFA14A` (137) and `DFAN14A` (16) end in "A" but are additional proxy materials, not amendments. | R3, R15 | Verified (data) for the counts; what the forms mean: Assumption (SEC's forms index doesn't list these EDGAR codes) |
+| Amendments of the 5% schedules sometimes amend an original filed under the old name: there are 4 `SCHEDULE 13D/A` but no `SCHEDULE 13D`. | R3, R15 | Verified (data) |
+
+### Q22. Can we tell the different types of filings apart, and who filed each one?
+
+**Answer:** **By type, yes; by filer, only partly.** The form type puts every filing in a group, and SEC's research guide says who files each group: companies file reports, proxies and offerings, insiders file Forms 3, 4 and 5, and anyone crossing 5% ownership files a 13D or 13G [D7, D8]. **Who submitted a particular filing isn't a field** in the submissions row (Q14, Q16). It's in the filing's header, which costs one request per filing. But the company's own `fileNumber` gives a reliable hint for the ownership forms. In the 7 saved headers, a company's row always carries the `FILE-NUMBER` from its own block in the header, and `""` when its block has none (12 of 12 company-filing pairs) [R3, R15, F2–F5, F10, F12, F13]:
+
+| The company's role in the header | Its row's `fileNumber` | Example |
+|---|---|---|
+| `FILER`: its own filing | Its own number (`001-`, `000-`, `333-`) | Apple 10-K: `001-36743` [F10] |
+| `ISSUER` of an insider's Form 3/4/5 | `""` | Apple, for an insider's Form 4 [F3] |
+| `REPORTING-OWNER`: it's the insider | The issuer's number | Goldman's Form 4 about Facebook: `001-35551` [F12] |
+| `SUBJECT-COMPANY` of someone's 13D/13G | A `005-` number | Apple, for Vanguard's 13G/A: `005-33632` [F4] |
+| `FILED-BY`: it filed the 13D/13G | `""` | Goldman's 13G about Netflix [F13] |
+
+Applying that rule to all 113,738 filings shows how much of each company's list was filed by others [R3, R15]:
+
+| Company | Filings | Insiders' Forms 3/4/5 about it | Holders' 144s | 5% holders' 13D/13G about it | Filed by the company as holder or insider | Everything else (mostly its own filings) |
+|---|---|---|---|---|---|---|
+| Apple | 2,286 | 1,411 (62%) | 54 (2%) | 84 (4%) | 8 | 729 (32%) |
+| Meta | 4,260 | 3,156 (74%) | 595 (14%) | 51 (1%) | 0 | 458 (11%) |
+| Alphabet | 2,742 | 1,822 (66%) | 287 (10%) | 71 (3%) | 105 (4%) | 457 (17%) |
+| Amazon | 3,162 | 1,824 (58%) | 226 (7%) | 101 (3%) | 102 (3%) | 909 (29%) |
+| Netflix | 6,212 | 5,314 (86%) | 214 (3%) | 158 (3%) | 16 | 510 (8%) |
+| Goldman Sachs | 95,076 | 1,459 (2%) | 77 | 159 | 2,652 (3%) | 90,729 (95%) |
+
+| Finding | Source | Status |
+|---|---|---|
+| SEC's research guide groups form types by purpose and says who files them: companies (10-K, 10-Q, 8-K, proxies, offerings), corporate insiders (3, 4, 5), and any party passing 5% ownership (SC 13D, SC 13G). Institutional managers file 13F-HR. | D7 | Verified (docs) |
+| SEC's forms index tags each form with its audience, e.g. 10-K and 10-Q "Public Companies", 144 "Investors". | D8 | Verified (docs) |
+| **For five of the six companies, most listed filings were filed by others about them:** 68–92% in total (Apple 68%, Amazon 68%, Alphabet 80%, Meta 89%, Netflix 92%). Insiders' Forms 3/4/5 alone are 58–86%; the rest are holders' 144s and 13D/13Gs. Goldman is the exception: 95% are its own, mostly 424B2 prospectus supplements. | R3, R15 | Verified (data), using the rule above |
+| A company's own `fileNumber` follows its role in the header (table above). 12 of 12 (company, filing) pairs matched across 7 filings. | R3, R15, F2–F5, F10, F12, F13 | Verified (data), 7 filings |
+| That the `fileNumber` rule holds for every filing, including old ones. SEC doesn't document it; the EDGAR PDS Technical Specification that defines the header (D2) wasn't read. | none | Assumption |
+| The same form type can go either way. Goldman's 13G about Netflix is Goldman's own filing in Goldman's list, and a third party's filing in Netflix's list (F13). So filtering by form type alone can't separate "own" from "about". | F13, R15 | Verified (data) |
+| "Everything else" isn't purely the company's own: it also holds SEC-issued records (`UPLOAD` 168, `NO ACT` 85, `EFFECT` 15) and forms others may file (`425` 30, `DFAN14A` 16, `SC TO-T` 3). `13F-HR` (261) is the company's own as an institutional manager (Amazon, Alphabet, Goldman). | R3, R15 | Verified (data) for the counts; who filed each: Assumption |
+| The exact filer and roles for one filing come from its `.hdr.sgml` or `-index.html` (Q14), one request per filing. | F2–F5, F10–F13 | Verified (data) |
+
+### Q23. Should Alphabet's history include Google Inc.'s filings from before 2015? What would it take? (re-check of Q8)
+
+**Answer:** **It's an edge case:** Alphabet is the only one of the six with a predecessor CIK. Supporting it is possible, but SEC's data doesn't link the two CIKs, so the link would have to be maintained by hand, together with several extra rules. Alphabet's `8-K12B` of 2 Oct 2015 says Alphabet became Google's **successor issuer** through a holding-company reorganization [F17], but nothing in either company's submissions data points to the other [R3, R12]. Google Inc.'s CIK holds 6,370 filings from before Alphabet existed, including 11 annual reports [R12, R26]. It doesn't stop at a clean date: Google kept filing after the reorganization, and some filings are listed under both CIKs.
+
+| Finding | Source | Status |
+|---|---|---|
+| Alphabet's `8-K12B` (2015-10-02) says that, after a holding-company reorganization, Alphabet became the successor issuer to Google under Rule 12g-3(a). | F17 | Verified (data) |
+| SEC's data doesn't link the two CIKs: neither has `formerNames`, and Google Inc.'s `tickers` is empty. The link exists only in the 8-K12B's text. | R3, R12, F17 | Verified (data) |
+| Among the six histories, Alphabet's `8-K12B` is the only successor-issuer form (`8-K12B`, `8-K12G3`). The other five filed from their early public years under their current CIK. | R3, R15 | Verified (data). That none of the others has a predecessor CIK: Assumption, since a predecessor without such a form wasn't searched for |
+| **What including Google would add:** 6,370 filings dated before 2015-10-02 (from 2001-03-12), including 11 `10-K`s (2005–2015), 34 `10-Q`s, 137 `8-K`s and 11 `DEF 14A`s. Most of the rest are 5,677 insider Form 4s. | R12, R26 | Verified (data) |
+| **No clean cut-off date.** Google filed 37 more times after 2015-10-02. That includes the **Q3 2015 `10-Q`** (2015-10-29), which is only in Google's list, so Alphabet's own list has no 10-Q for that quarter. The rest are `8-K`s, `S-8 POS`, Forms 15 (deregistration), and Forms 3/4 in which Google is a holder of other companies; the latest is from 2026. | R12, R26 | Verified (data) |
+| **Overlap:** 6 accession numbers are in both lists: the FY2015 `10-K` and its `10-K/A`, filed jointly, and 4 Forms 3/4 from 2016–2017. A merged list would need de-duplication. | R3, R12, R15, R26 | Verified (data) |
+| **Links:** Google's 2014 10-K loads under Google's CIK (200) but returns 404 under Alphabet's. A merged list would need each filing's own CIK for its document link, and the accession-number lookup would have to cover Google's filings too. | F16 | Verified (data), 1 filing |
+
+**Trade-offs** (inference from the findings above):
+
+| | Alphabet's current CIK only | Include Google Inc.'s history |
+|---|---|---|
+| What customers get | Exactly what EDGAR lists for Alphabet's CIK. History starts 2015-10-02, and there's no 10-Q for Q3 2015 | A continuous history back to 2001, including Google's 10-Ks for 2004–2014 |
+| Implicit behaviour | None, with the limitation documented | Mixes two legal entities in one list. Customers may not expect Google Inc.'s filings, or its insiders' Form 4s, under Alphabet |
+| Extra work | None: the same code path as the other five | A hand-maintained predecessor map, a rule for which Google filings belong (a date cut-off alone misses the Q3 2015 10-Q), de-duplication, a per-filing CIK for links and lookups, 4 more SEC requests, and tests |
+| Can it be added later? | Yes, as an explicit option, without changing the default | — |
+
+---
+
 ## Access rules for the SEC APIs
 
 | Finding | Source | Status |
@@ -721,21 +817,23 @@ Q17–Q20 cover how SEC's servers behave: which headers they require, the rate l
 
 ## Open questions (not answered yet)
 
-1. Should the form-type filter include amendments? Should `10-K` also match `10-K/A`? This is an API design choice; the data treats them as different strings.
-2. Which filings should "a company's filings" mean: everything EDGAR lists under the CIK (including insider Form 4s and third-party 13Gs) or only filings the company submitted itself? The JSON doesn't say who filed; that's only in each filing's header.
-3. Should the API load all older pages? For all six companies that's 48 extra requests, 113,738 filings and 18.8 MB uncompressed; Goldman alone is 39 pages and 95,076 filings (Q11).
-4. Should looking up `GOOGM`, `METAM` or `GS-PA` (a preferred share, not common stock) return the company? Should the response say which security matched? (`GOOGM`, `GOOGN` and `METAM` are now identified in Q6; `GSCE` still isn't.)
-5. Should the date-range filter use `filingDate`, which is always set, or `reportDate`, which is empty for 84% of filings? Should the response expose `acceptanceDateTime`, given its time is only a placeholder for 1994–2002 filings? (Q13)
-6. What should the API return for an accession number that exists on EDGAR but isn't in any of the six companies' lists: a 404, or a lookup at SEC? A lookup would rely on efts or the any-CIK index pages, which are undocumented (Q14). Is it stable that those index pages are served under any CIK?
-7. What should the API return for an old ticker like `FB`, which SEC no longer maps: 404, or a redirect to META? Supporting old tickers would need a source SEC doesn't provide.
-8. Should the API accept other spellings of share-class tickers, such as `GS.PA`, `GS PrA` or `BRK.B`, or only SEC's dash form?
-9. How often should the API refresh SEC's ticker map, and should it pin the six CIKs in config instead of trusting a map SEC doesn't guarantee?
-10. Should Alphabet's filing list include Google Inc.'s filings from before 2015 (a different CIK)?
+Items marked **Decided** record the choice made on 28 Nov 2026 and stay in place, so the numbers don't change. The guiding rule: return what SEC returns, literally, add no behaviour that customers wouldn't expect, and add more later if needed.
+
+1. **Decided:** exact match. `form=10-K` returns only `10-K`; amendments come back only when asked for (`form=10-K/A`). No prefix matching (Q21). Original question: should the form-type filter include amendments? Should `10-K` also match `10-K/A`? This is an API design choice; the data treats them as different strings. Q21 has the facts: amendments are usually partial patches, nothing links them to their original, and prefix matching would also catch `10-K405`.
+2. **Decided:** everything SEC lists under the company's CIK, unfiltered: the filings the company submitted itself and those others filed about it (insiders, 5% holders). Document that the list includes both (Q22). Original question: which filings should "a company's filings" mean: everything EDGAR lists under the CIK (including insider Form 4s and third-party 13Gs) or only filings the company submitted itself? The JSON doesn't say who filed; that's only in each filing's header. Q22 has the facts: for five of the six companies, 68–92% of listed filings were filed by others, and form type plus the company's own `fileNumber` can separate the groups without extra requests.
+3. **Decided:** yes, the full history, including all older pages, with cursor-based pagination. Caching will be designed when coding starts. Original question: should the API load all older pages? For all six companies that's 48 extra requests, 113,738 filings and 18.8 MB uncompressed; Goldman alone is 39 pages and 95,076 filings (Q11).
+4. **Decided:** yes. Every ticker that SEC maps to a supported CIK resolves to that company, so `GOOG`, `GOOGL`, `GOOGM` and `GOOGN` all return Alphabet (Q6). Original question: should looking up `GOOGM`, `METAM` or `GS-PA` (a preferred share, not common stock) return the company? Should the response say which security matched? (`GOOGM`, `GOOGN` and `METAM` are now identified in Q6; `GSCE` still isn't.)
+5. **Decided:** the date range filters on `filingDate`. It's populated for all 113,738 filings, it's EDGAR's official filing date (the "Date Filed" of SEC's daily index), and it's a plain calendar date. `reportDate` is empty for 84% of filings. `acceptanceDateTime` isn't exposed for now. It stays internal as the second sort key, and can be added later as a new, non-breaking field (Q13). It's easy to pass through (100% populated, one format, identical in shared filings) and is used internally as the second sort key. But the brief doesn't require it, 1,212 old filings carry a midnight placeholder, and its day differs from `filingDate` in 14,074 filings, so it would need those caveats documented. Adding it later is non-breaking. Original question: should the date-range filter use `filingDate`, which is always set, or `reportDate`, which is empty for 84% of filings? Should the response expose `acceptanceDateTime`, given its time is only a placeholder for 1994–2002 filings? (Q13)
+6. **Decided:** 404. There's no lookup at SEC for accession numbers outside the six companies' lists, so the undocumented routes aren't used (Q14). Original question: what should the API return for an accession number that exists on EDGAR but isn't in any of the six companies' lists: a 404, or a lookup at SEC? A lookup would rely on efts or the any-CIK index pages, which are undocumented (Q14). Is it stable that those index pages are served under any CIK?
+7. **Decided:** only current SEC tickers are supported. A retired ticker like `FB` isn't, and that goes in the README (Q7). Original question: what should the API return for an old ticker like `FB`, which SEC no longer maps: 404, or a redirect to META? Supporting old tickers would need a source SEC doesn't provide.
+8. **Decided:** trim whitespace, convert to uppercase, then match exactly against SEC's tickers. No alternative spellings (Q5, Q6). Original question: should the API accept other spellings of share-class tickers, such as `GS.PA`, `GS PrA` or `BRK.B`, or only SEC's dash form?
+9. **Decided:** only the six required companies are supported, with their CIKs in configuration. A ticker is accepted only if it resolves to one of those CIKs. How often to refresh the ticker data is still open; see 11 and 19. Original question: how often should the API refresh SEC's ticker map, and should it pin the six CIKs in config instead of trusting a map SEC doesn't guarantee?
+10. **Decided:** current CIK only. Alphabet means CIK `1652044`, so its history starts on 2 Oct 2015, without Google Inc.'s filings (and without the Q3 2015 10-Q, which Google Inc. filed). This keeps the list literal and avoids mixing two legal entities; it goes in the README, and Google's history can be added later as an explicit option (Q23). Original question: should Alphabet's filing list include Google Inc.'s filings from before 2015 (a different CIK)?
 11. How should the API pick up new filings, and the corrections or deletions SEC can make after acceptance? `recent` changes in real time; older pages presumably don't, but that wasn't tested over time (Q11).
-12. How should the API represent `reportDate` when it isn't a period end, as with a proxy statement's date after filing? (Q13)
-13. Should looking up a shared accession number return one filing listing both companies, or one result per company? `act`, `fileNumber` and `filmNumber` differ between the two copies (Q15).
+12. **Decided:** keep SEC's value and meaning. `reportDate` is SEC's "period of report", passed through without reinterpreting it per form, and documented as varying by form (Q13). A missing value (SEC's `""`, 84% of filings) is returned as `null`, documented as "SEC gives no report date for this filing". Original question: how should the API represent `reportDate` when it isn't a period end, as with a proxy statement's date after filing? (Q13)
+13. **Decided:** option A now, option D later. `GET /filings/{accessionNumber}` returns one filing with a `companies` array: always an array, with one entry normally and two for the 4 shared filings. It has filing-wide fields only, and `act`, `fileNumber` and `filmNumber` aren't exposed. The document link uses a fixed, documented CIK rule; suggested: lowest CIK first, to settle when coding. Later (D): a company-scoped `GET /companies/{ticker}/filings/{accessionNumber}`, returning that company's copy, and 404 when the filing isn't in that company's list. Adding it won't change A (Q15, Q16). Original question: should looking up a shared accession number return one filing listing both companies, or one result per company? `act`, `fileNumber` and `filmNumber` differ between the two copies (Q15). If it's one filing, the document link needs a fixed rule for which company's CIK goes in the URL. Both work, but a rule like "lowest CIK first" keeps the link the same on every response (Q16).
 14. Should the filing response include the parties and their roles? That costs one `.hdr.sgml` request per filing, because submissions doesn't carry them (Q14).
-15. Should the API also accept the 18-digit accession form without dashes used in archive paths?
+15. **Decided:** only the dashed form, `##########-##-######`, is accepted: 10 digits, 2 digits and 6 digits. All 113,738 saved accession numbers have that form (Q15). A malformed value gets a **400**; a well-formed number that isn't one of the six companies' filings gets a **404** (see 6). The 18-digit form without dashes isn't accepted. Original question: should the API also accept the 18-digit accession form without dashes used in archive paths?
 16. Two unexplained cases: why `0000950170-24-141703` has `YY` = 24 although it was accepted on 2 Jan 2025 (Q15), and why Netflix's copy of `0000769993-05-000151.hdr.sgml` returned 502 twice while its `.txt` worked (Q16).
 17. Whether data.sec.gov's origin accepts a generic tool name: the one 200 came from the edge cache, while www.sec.gov refused it. Two more undeclared User-Agent tests that would have narrowed it down were refused by a permission check and not run (Q17).
 18. What a rate-limited response looks like (status, body, any `Retry-After`). Deliberately not tested (Q18).
@@ -744,6 +842,8 @@ Q17–Q20 cover how SEC's servers behave: which headers they require, the rate l
 21. How long data.sec.gov's edge cache keeps a response, and whether an archive 404 for a just-accepted filing can stay cached for up to 5 minutes (Q19, Q20).
 22. The bulk ZIPs were written around 23:15 ET, not the documented 3 a.m. Is that the normal time? (Q20)
 23. How should the API retry transient upstream errors such as the one 502 seen, within the 10 requests per second budget? (Q18)
+24. **Partly decided:** pagination uses a cursor (see 3). Still open: the default and maximum page size, and what the cursor encodes. For stable pages, the sort is `filingDate` desc, `acceptanceDateTime` desc, `accessionNumber` desc, because 766 filings tie on the first two (Q12).
+25. **Decided:** `null`. There's no substitute link to the filing's index page, which matches the `null` for a missing `reportDate` (12). Original question: what should the primary-document link be for the 661 filings (1994–2000) that have no `primaryDocument`? (Q2, Q11)
 
 ## What this suggests for the three endpoints
 
@@ -798,6 +898,7 @@ Local paths are relative to `investigation/`. Fetch time, status and size for ea
 | R23 | Submissions for Goldman Sachs & Co. LLC (CIK 769993), with its one older page | https://data.sec.gov/submissions/CIK0000769993.json, https://data.sec.gov/submissions/CIK0000769993-submissions-001.json | `sec/api/submissions/CIK0000769993.json`, `CIK0000769993-submissions-001.json` |
 | R24 | Submissions for the filing agent CIK 1140361 (EDGARFILINGS LTD) | https://data.sec.gov/submissions/CIK0001140361.json | `sec/api/submissions/CIK0001140361.json` |
 | R25 | Submissions for Vanguard Group (CIK 102909); `recent` only, its 14 older pages not fetched | https://data.sec.gov/submissions/CIK0000102909.json | `sec/api/submissions/CIK0000102909.json` |
+| R26 | Google Inc.'s 3 older submissions pages (CIK 1288776) | https://data.sec.gov/submissions/CIK0001288776-submissions-001.json (to `-003`) | `sec/api/submissions/CIK0001288776-submissions-00*.json` |
 | R40 | Header variants: Netflix submissions with the declared User-Agent and gzip, without `Accept-Encoding`, with no User-Agent, and with a generic tool name; Apple 10-K header with curl's default User-Agent | https://data.sec.gov/submissions/CIK0001065280.json, https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026.hdr.sgml | `sec/upstream/headers/` |
 | R41 | Conditional requests: `If-Modified-Since` on `company_tickers.json`, `ticker.txt`, Netflix submissions and Apple's 10-K document; `If-None-Match` on `ticker.txt` | https://www.sec.gov/files/company_tickers.json, https://www.sec.gov/include/ticker.txt, https://data.sec.gov/submissions/CIK0001065280.json, https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm | `sec/upstream/conditional/` |
 | R42 | data.sec.gov errors: unknown CIK (GET and HEAD), a CIK with letters, an unknown older page, an unknown XBRL concept, and a filing agent's CIK | https://data.sec.gov/submissions/CIK9999999999.json, …/CIK000000AAPL.json, …/CIK0000320193-submissions-999.json, …/CIK0001140361.json, https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/NoSuchConceptXyz.json | `sec/upstream/errors/data-*` |
@@ -815,8 +916,12 @@ Local paths are relative to `investigation/`. Fetch time, status and size for ea
 | F9 | Goldman Sachs 8-K `0001193125-26-460732`, cover page | https://www.sec.gov/Archives/edgar/data/886982/000119312526460732/d187542d8k.htm | `sec/archives/gs-8k-0001193125-26-460732/primary-doc.htm` |
 | F10 | Apple 10-K `0000320193-26-000026`: the remaining per-filing URLs (`index.xml`, `-index.html`, `-index-headers.html`, `.hdr.sgml`, `.txt` HEAD), the folder-less `-index.htm`, and tests under Amazon's CIK | https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/, https://www.sec.gov/Archives/edgar/data/320193/0000320193-26-000026-index.htm, https://www.sec.gov/Archives/edgar/data/1018724/000032019326000026/ | `sec/archives/apple-10k-0000320193-26-000026/` (`index.xml`, `filing-index.html`, `filing-index-headers.html`, `header.hdr.sgml`, `full-submission.headers.txt`, `filing-index-root-path.htm`, `*-under-unrelated-cik-1018724.*`) |
 | F11 | Apple 8-K `0001140361-26-042798`: the remaining per-filing URLs, and tests under the agent's CIK and Meta's CIK | https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/, https://www.sec.gov/Archives/edgar/data/1140361/000114036126042798/, https://www.sec.gov/Archives/edgar/data/1326801/000114036126042798/index.json | `sec/archives/apple-8k-0001140361-26-042798/` (`index.xml`, `filing-index.html`, `filing-index-headers.html`, `full-submission.headers.txt`, `filing-index-under-agent-cik.html`, `header-under-agent-cik.hdr.sgml`, `index-under-unrelated-cik-1326801.json`) |
-| F12 | Form 4 `0000769993-12-000343` (Goldman Sachs on Facebook): header under three CIKs, and the filing index page | https://www.sec.gov/Archives/edgar/data/1326801/000076999312000343/0000769993-12-000343.hdr.sgml (also under `/data/886982/` and `/data/769993/`), https://www.sec.gov/Archives/edgar/data/1326801/000076999312000343/0000769993-12-000343-index.html | `sec/archives/meta-gs-form4-0000769993-12-000343/` |
+| F12 | Form 4 `0000769993-12-000343` (Goldman Sachs on Facebook): header under three CIKs, the filing index page, and the primary document under Meta's and Goldman's CIKs (HEAD) | https://www.sec.gov/Archives/edgar/data/1326801/000076999312000343/0000769993-12-000343.hdr.sgml (also under `/data/886982/` and `/data/769993/`), https://www.sec.gov/Archives/edgar/data/1326801/000076999312000343/0000769993-12-000343-index.html | `sec/archives/meta-gs-form4-0000769993-12-000343/` |
 | F13 | Schedule 13G `0000769993-05-000151` (Goldman Sachs on Netflix): header under three CIKs, and `.txt` HEAD under Netflix's | https://www.sec.gov/Archives/edgar/data/886982/000076999305000151/0000769993-05-000151.hdr.sgml (also under `/data/1065280/` and `/data/769993/`), https://www.sec.gov/Archives/edgar/data/1065280/000076999305000151/0000769993-05-000151.txt | `sec/archives/netflix-gs-sc13g-0000769993-05-000151/`; `header-under-cik-1065280.hdr.sgml` holds the 502 error page, not a header |
+| F14 | Alphabet 10-K/A `0001193125-19-028757` (re-filed auditor's consent) | https://www.sec.gov/Archives/edgar/data/1652044/000119312519028757/d705307d10ka.htm | `sec/archives/alphabet-10ka-0001193125-19-028757/primary-doc.htm` |
+| F15 | Meta 10-K/A `0001326801-16-000063` (Part III added) | https://www.sec.gov/Archives/edgar/data/1326801/000132680116000063/a1231201510-ka.htm | `sec/archives/meta-10ka-0001326801-16-000063/primary-doc.htm` |
+| F16 | Google Inc.'s 2014 10-K `0001288776-15-000008`: primary document under Google's CIK and under Alphabet's (HEAD requests) | https://www.sec.gov/Archives/edgar/data/1288776/000128877615000008/goog2014123110-k.htm, https://www.sec.gov/Archives/edgar/data/1652044/000128877615000008/goog2014123110-k.htm | `sec/archives/google-10k-0001288776-15-000008/` |
+| F17 | Alphabet's 8-K12B `0001193125-15-336577` (successor issuer to Google) | https://www.sec.gov/Archives/edgar/data/1652044/000119312515336577/d82837d8k12b.htm | `sec/archives/alphabet-8k12b-0001193125-15-336577/primary-doc.htm` |
 
 **About the saved files**
 
@@ -860,6 +965,18 @@ python3 -I investigation/scripts/inspect-accessions.py
 
 ```bash
 python3 -I investigation/scripts/inspect-upstream.py
+```
+
+```bash
+python3 -I investigation/scripts/inspect-amendments.py
+```
+
+```bash
+python3 -I investigation/scripts/inspect-filing-roles.py
+```
+
+```bash
+python3 -I investigation/scripts/inspect-predecessor.py
 ```
 
 `scripts/probe-upstream.sh` re-runs the header, conditional-request and error probes. Note that two of its requests deliberately leave out the declared User-Agent.

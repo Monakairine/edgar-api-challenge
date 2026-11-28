@@ -1,0 +1,11 @@
+HTTP/2 404 
+content-type: application/xml
+x-amz-request-id: R0WVS4TG6NZ65VSH
+x-amz-id-2: yNfIZLK2fT8ZrGwnrJ7E3fRRtIMSxHSwA388HuGPHv28/3FZxRY7RwD+CA1+zHbPOjyiN31CNfE=
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+content-length: 0
+date: Sat, 28 Nov 2026 14:42:27 GMT
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+
