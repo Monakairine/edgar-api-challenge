@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AppConfig } from '../config/config';
+import { RateLimiter } from './rate-limiter';
 import { SecClient } from './sec-client';
 import {
   SecForbiddenError,
@@ -20,6 +21,7 @@ export class HttpSecClient implements SecClient {
   constructor(
     @Inject(FETCH) private readonly fetch: Fetch,
     private readonly config: AppConfig,
+    private readonly limiter: RateLimiter,
   ) {}
 
   getSubmissions(cik: string): Promise<unknown> {
@@ -34,12 +36,14 @@ export class HttpSecClient implements SecClient {
   // SEC's error bodies are XML or HTML, never JSON, so only the status code
   // decides what happened (K42).
   private async getJson(url: string): Promise<unknown> {
-    const response = await this.fetch(url, {
-      headers: {
-        'User-Agent': this.config.secUserAgent,
-        'Accept-Encoding': 'gzip',
-      },
-    });
+    const response = await this.limiter.schedule(() =>
+      this.fetch(url, {
+        headers: {
+          'User-Agent': this.config.secUserAgent,
+          'Accept-Encoding': 'gzip',
+        },
+      }),
+    );
     switch (response.status) {
       case 200:
         return parseJson(response, url);
