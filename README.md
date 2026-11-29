@@ -31,6 +31,8 @@ npm start
 
 The server listens on port 3000, and its routes live under `/v1`. It has no endpoints yet, so every request gets a 404.
 
+Every response carries an `X-Request-Id` header: a UUID that the server creates for each request. The server ignores any `X-Request-Id` that the client sends.
+
 ## Configuration
 
 The app reads these environment variables at startup. It loads `.env` when the file exists, and a variable already set in your shell wins over the file.

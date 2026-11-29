@@ -146,7 +146,7 @@ test/
 
 **M2. Configuration and HTTP behaviour**
 - [x] [S04. Read and validate the configuration at startup](#s04-read-and-validate-the-configuration-at-startup)
-- [ ] [S05. Add a request id to every response](#s05-add-a-request-id-to-every-response)
+- [x] [S05. Add a request id to every response](#s05-add-a-request-id-to-every-response)
 - [ ] [S06. Return one problem shape for every error](#s06-return-one-problem-shape-for-every-error)
 - [ ] [S07. Log in JSON with the request id](#s07-log-in-json-with-the-request-id)
 
@@ -314,7 +314,7 @@ As someone operating the API, I want every response to carry a request id, so th
 - Middleware in `src/common/request-id/` generates a UUID with `crypto.randomUUID()` for every request and sets the `X-Request-Id` response header.
 - **`configureApp()` registers it with `app.use()`,** before anything else. So it covers every route, including unknown routes, errors, and the `/docs` routes that S24 adds.
 - It ignores any `X-Request-Id` the client sends.
-- It stores the id for the rest of the request. S06's problems and S07's logs read it, and their tests check that it matches the header.
+- **The response header is where the id lives for the rest of the request.** S06's problems and S07's logs read it back from there, and their tests check that it matches the header.
 
 **Tests**
 - `test/e2e/request-id.e2e-spec.ts`:
