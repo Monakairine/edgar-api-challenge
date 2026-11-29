@@ -165,7 +165,7 @@ test/
 - [x] [S16. Load the six companies at startup](#s16-load-the-six-companies-at-startup)
 
 **M5. Endpoints**
-- [ ] [S17. Look up a company by ticker](#s17-look-up-a-company-by-ticker)
+- [x] [S17. Look up a company by ticker](#s17-look-up-a-company-by-ticker)
 - [ ] [S18. Validate query parameters](#s18-validate-query-parameters)
 - [ ] [S19. Encode cursors and select pages](#s19-encode-cursors-and-select-pages)
 - [ ] [S20. List a company's filings, page by page](#s20-list-a-companys-filings-page-by-page)

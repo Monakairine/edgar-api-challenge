@@ -37,11 +37,28 @@ Before the server listens, the app loads the full filing history of the six comp
 
 If a file still fails after its retries, the app logs which company and file failed, and exits with code 1.
 
-The server listens on port 3000, and its routes live under `/v1`. It has no endpoints yet, so every request gets a 404.
+The server listens on port 3000, and its routes live under `/v1`.
 
 Every response carries an `X-Request-Id` header: a UUID that the server creates for each request. The server ignores any `X-Request-Id` that the client sends.
 
 The API only reads requests' paths and queries. It doesn't parse request bodies, so a body is ignored.
+
+## Endpoints
+
+### Look up a company by ticker
+
+```bash
+curl -s http://localhost:3000/v1/companies/AAPL   # 200
+```
+
+```json
+{ "data": { "cik": "320193", "name": "Apple Inc.", "tickers": ["AAPL"] } }
+```
+
+- **The ticker is trimmed and uppercased,** then matched exactly against the tickers SEC lists for the six companies. So `aapl` finds Apple.
+- **Every ticker of a company works,** such as `GOOGM` for Alphabet or `GS-PA` for Goldman Sachs.
+- **`name` is SEC's name for the company, exactly as SEC sends it,** such as `NETFLIX INC`.
+- **An unknown ticker gets a 404 `TICKER_NOT_FOUND` problem.** That includes a retired ticker such as `FB`, and the ticker of a company outside the six.
 
 ## Logs
 
