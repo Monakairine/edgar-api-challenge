@@ -106,6 +106,40 @@ describe('GET /v1/companies/{ticker}', () => {
     expect(response.body).toMatchObject({ code: 'ROUTE_NOT_FOUND' });
   });
 
+  it('GET /v1/companies/AAPL?x=1 returns 400 INVALID_QUERY naming x', async () => {
+    const response = await get('/v1/companies/AAPL?x=1')
+      .expect(400)
+      .expect('Content-Type', /^application\/problem\+json/);
+
+    expect(response.body).toEqual({
+      type: 'about:blank',
+      title: 'Bad Request',
+      status: 400,
+      detail: 'One or more query parameters are invalid.',
+      instance: '/v1/companies/AAPL',
+      code: 'INVALID_QUERY',
+      requestId: response.get('X-Request-Id'),
+      errors: [
+        { parameter: 'x', message: "x isn't a parameter of this endpoint." },
+      ],
+    });
+  });
+
+  it('two unknown parameters return two entries in errors[]', async () => {
+    const response = await get('/v1/companies/AAPL?x=1&form=').expect(400);
+
+    expect(response.body).toMatchObject({
+      code: 'INVALID_QUERY',
+      errors: [
+        { parameter: 'x', message: "x isn't a parameter of this endpoint." },
+        {
+          parameter: 'form',
+          message: "form isn't a parameter of this endpoint.",
+        },
+      ],
+    });
+  });
+
   it('GET /v1/companies/%E0%A4%A returns a 400 INVALID_PATH problem', async () => {
     const response = await get('/v1/companies/%E0%A4%A').expect(400);
 

@@ -1,5 +1,6 @@
 import type { INestApplication, NestApplicationOptions } from '@nestjs/common';
 import { ProblemDetailsFilter } from './common/problem-details/problem-details.filter';
+import { createQueryValidationPipe } from './common/query-validation';
 import { assignRequestId } from './common/request-id/request-id.middleware';
 import { logRequest } from './common/request-id/request-log.middleware';
 
@@ -13,5 +14,6 @@ export function configureApp(app: INestApplication): void {
   app.use(assignRequestId);
   app.use(logRequest);
   app.setGlobalPrefix('v1');
+  app.useGlobalPipes(createQueryValidationPipe());
   app.useGlobalFilters(new ProblemDetailsFilter());
 }
