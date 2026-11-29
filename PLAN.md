@@ -98,7 +98,7 @@ src/
     cursor.ts                   cursor encoding and decoding
     paginate.ts                 the page after a cursor
 test/
-  setup/no-network.ts           test setup: fetch throws
+  setup/no-network.ts           test setup: fetch rejects
   fakes/saved-sec-data.ts       the only code that reads investigation/sec; six CIKs only
   fakes/fixture-sec-client.ts   a SecClient built on saved-sec-data.ts
   fixtures/sec/                 error bodies and the snapshot's SHA-256 checksums
@@ -115,7 +115,7 @@ test/
 
 - **Unit tests** are `*.spec.ts` files next to the code. **End-to-end tests** are `test/e2e/*.e2e-spec.ts`. They start the whole app through `createTestApp()` and send HTTP requests with supertest.
 - **Test runner:** Jest with ts-jest. S01's spike showed that NestJS 12 needs `--experimental-vm-modules` and `isolatedModules: true`, and the `test` script sets both. ts-jest doesn't type-check in that mode, so `npm run typecheck` does.
-- **No network:** `test/setup/no-network.ts` replaces the global `fetch` with one that throws. `fetch` is the only HTTP API the code uses, so a test that tries to reach SEC fails.
+- **No network:** `test/setup/no-network.ts` replaces the global `fetch` with one that rejects with a plain `Error`. `fetch` is the only HTTP API the code uses, so a test that tries to reach SEC fails.
 - **SEC data:**
   - `test/fakes/saved-sec-data.ts` reads the saved responses of 28 Nov 2026 (P6), so expected values are fixed. It's the only code that reads `investigation/sec/`. It accepts only the six companies' CIKs, and parses each file once per test worker.
   - **Those saved responses are a frozen snapshot.** A checksum test fails if any of the 54 files changes. New SEC data goes into new files.
@@ -139,7 +139,7 @@ test/
 
 **M1. Project setup**
 - [x] [S01. Scaffold the NestJS project](#s01-scaffold-the-nestjs-project)
-- [ ] [S02. Block network access in tests](#s02-block-network-access-in-tests)
+- [x] [S02. Block network access in tests](#s02-block-network-access-in-tests)
 - [ ] [S03. Run lint, tests and build in CI](#s03-run-lint-tests-and-build-in-ci)
 
 **M2. Configuration and HTTP behaviour**
@@ -239,11 +239,11 @@ As a developer, I want any network call in a test to fail, so that no test reach
 
 **Acceptance criteria**
 - The test runner's setup file, `test/setup/no-network.ts`, runs for unit and e2e tests.
-- The setup replaces `globalThis.fetch` with a function that throws: `Tests must not call the network. Use FixtureSecClient or a fake fetch.`
-- It throws a plain `Error`, not the `TypeError` that `fetch` uses for network failures. S12 retries only network failures and timeouts, so its retries never hide this message.
+- The setup replaces `globalThis.fetch` with a function whose promise rejects, like a failed `fetch`: `Tests must not call the network. Use FixtureSecClient or a fake fetch.`
+- It rejects with a plain `Error`, not the `TypeError` that `fetch` uses for network failures. S12 retries only network failures and timeouts, so its retries never hide this message.
 
 **Tests**
-- `test/setup/no-network.spec.ts` › `fetch throws a plain Error in tests`
+- `test/setup/no-network.spec.ts` › `fetch rejects with a plain Error in tests`. It requests an `.invalid` host, so even without the guard it can't reach a real server.
 
 ### S03. Run lint, tests and build in CI
 

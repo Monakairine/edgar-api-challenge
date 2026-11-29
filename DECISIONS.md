@@ -20,3 +20,10 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - The rules include `no-floating-promises` and `no-unsafe-*`. NestJS 12's project generator sets up oxlint instead, and this project keeps ESLint.
   - `consistent-type-imports` stays off. Nest reads constructor parameter types at runtime, and an `import type` would erase them.
 - **Prettier** formats code and JSON. Markdown is excluded, because Prettier would realign every table in the documents.
+
+## Tests
+
+- **No test can reach the network.**
+  - A Jest setup file replaces `fetch` in every test with one that rejects. Tests use saved SEC responses, or a fake `fetch`, instead.
+  - It rejects with a plain `Error`, not the `TypeError` that `fetch` uses for network failures. The SEC client retries `TypeError`s, and the retries would hide the guard's message.
+  - `fetch` is the only HTTP API the code uses, so the guard covers every way a test could call SEC.
