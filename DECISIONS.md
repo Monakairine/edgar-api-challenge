@@ -156,6 +156,10 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - Prefix matching would add amendments nobody asked for. An alias table would be the API's own taxonomy to maintain.
   - The request's form is normalised once, before the filter and the cursor see it. So `form=10-k` on the second page fits a cursor made with `form=10-K`.
 - **One rule checks `form`: it must be a string with a non-blank character.** A repeated `form` arrives as an array, and an empty or blank one has no such character, so each case gets one `errors[]` entry.
+- **`filingDateFrom` and `filingDateTo` include both ends** (#5). `YYYY-MM-DD` dates compare correctly as strings, so the filter needs no date parsing.
+  - **Each must be a real calendar date** (`isCalendarDate()`): the pattern `YYYY-MM-DD`, a month from 1 to 12, and a day that exists in that month, leap years included. `2026-02-30` and `2026-2-3` fail.
+  - class-validator's `IsISO8601` isn't used, because it also accepts other ISO forms, such as `2026-02` or `20260203`.
+  - **A `filingDateFrom` after the `filingDateTo` gets a 400** whose `errors[]` entry names `filingDateFrom`. The service checks it before it looks up the company, so a bad query is a 400 for any ticker.
 - **The filters run before the pagination,** so a page holds `limit` filings that match, and the cursor's key falls inside the filtered list.
 
 ## Errors

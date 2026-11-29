@@ -125,7 +125,22 @@ curl -s 'http://localhost:3000/v1/companies/AAPL/filings?form=DEF%2014A'
 - **`form` is trimmed, uppercased and matched exactly.** `10-K` doesn't match the amendment `10-K/A` or the older `10-K405`. Ask for each form type on its own.
 - **A form type with a space must be URL-encoded,** as in `DEF%2014A`.
 - **One `form` per request.** A repeated, empty or blank `form` gets a 400 `INVALID_QUERY`.
-- **The next page needs the same filters.** Send `nextCursor` with the first page's `form`. A cursor sent without it, or with a filter the first page didn't have, gets a 400 that names `cursor` and lists the filters it expects.
+
+#### Filter by filing date
+
+```bash
+curl -s 'http://localhost:3000/v1/companies/AAPL/filings?filingDateFrom=2026-01-01&filingDateTo=2026-06-30'
+curl -s 'http://localhost:3000/v1/companies/NFLX/filings?form=SC%2013G&filingDateFrom=2005-02-08&filingDateTo=2005-02-08'
+```
+
+- **`filingDateFrom` and `filingDateTo` filter on `filingDate`, and include both ends.** Either one works alone, and both work with `form`.
+- **Each must be a real date in `YYYY-MM-DD` format.** `2026-02-30`, `2026-2-3` and an empty value get a 400 `INVALID_QUERY`.
+- **A `filingDateFrom` after the `filingDateTo` gets a 400.**
+- **A range with no filings returns an empty list:** `{ "data": [], "page": { "limit": 20, "nextCursor": null } }`. For example, Alphabet's history starts on 2015-10-02, so `filingDateTo=2015-10-01` finds nothing.
+
+#### The next page needs the same filters
+
+Send `nextCursor` with the first page's `form`, `filingDateFrom` and `filingDateTo`. A cursor sent without one of them, or with a filter the first page didn't have, gets a 400 that names `cursor` and lists the filters it expects.
 
 ## Logs
 

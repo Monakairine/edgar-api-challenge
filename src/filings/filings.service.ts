@@ -23,9 +23,11 @@ export class FilingsService {
   constructor(private readonly store: FilingStore) {}
 
   list(ticker: string, query: FilingListQuery): FilingPage {
+    // Before the company lookup, so a bad query is a 400 for any ticker, as
+    // it is when the validation pipe rejects it.
+    const filters = filtersOf(query);
     const snapshot = this.store.current();
     const { cik } = findCompany(snapshot, ticker);
-    const filters = filtersOf(query);
     const filings = applyFilters(snapshot.filingsByCik.get(cik) ?? [], filters);
     const limit =
       query.limit === undefined ? DEFAULT_LIMIT : Number(query.limit);
@@ -46,6 +48,26 @@ export class FilingsService {
   }
 }
 
-function filtersOf(query: FilingListQuery): FilingFilters {
-  return query.form === undefined ? {} : { form: normalizeForm(query.form) };
+function filtersOf({
+  form,
+  filingDateFrom,
+  filingDateTo,
+}: FilingListQuery): FilingFilters {
+  if (
+    filingDateFrom !== undefined &&
+    filingDateTo !== undefined &&
+    filingDateFrom > filingDateTo
+  ) {
+    throw invalidQuery([
+      {
+        parameter: 'filingDateFrom',
+        message: 'filingDateFrom must not be after filingDateTo.',
+      },
+    ]);
+  }
+  return {
+    ...(form === undefined ? {} : { form: normalizeForm(form) }),
+    ...(filingDateFrom === undefined ? {} : { filingDateFrom }),
+    ...(filingDateTo === undefined ? {} : { filingDateTo }),
+  };
 }
