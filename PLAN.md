@@ -171,7 +171,7 @@ test/
 - [x] [S20. List a company's filings, page by page](#s20-list-a-companys-filings-page-by-page)
 - [x] [S21. Filter by form type](#s21-filter-by-form-type)
 - [x] [S22. Filter by filing date range](#s22-filter-by-filing-date-range)
-- [ ] [S23. Get a filing by accession number](#s23-get-a-filing-by-accession-number)
+- [x] [S23. Get a filing by accession number](#s23-get-a-filing-by-accession-number)
 
 **M6. Documentation**
 - [ ] [S24. Publish the OpenAPI document at /docs](#s24-publish-the-openapi-document-at-docs)

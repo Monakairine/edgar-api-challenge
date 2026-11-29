@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { findCompany } from '../companies/find-company';
+import {
+  BadRequestProblem,
+  NotFoundProblem,
+} from '../common/problem-details/problem-error';
 import { invalidQuery } from '../common/query-validation';
 import { FilingStore } from '../store/filing-store';
-import type { Filing } from '../store/snapshot';
+import type { Filing, ListedFiling } from '../store/snapshot';
 import { InvalidCursorError } from './cursor';
 import {
   applyFilters,
@@ -13,6 +17,10 @@ import type { FilingListQuery } from './filing-list-query';
 import { type Page, paginate } from './paginate';
 
 const DEFAULT_LIMIT = 20;
+
+// The form SEC's JSON uses (K9). The 18-digit form without dashes isn't
+// accepted (#15).
+const ACCESSION_NUMBER = /^\d{10}-\d{2}-\d{6}$/;
 
 export interface FilingPage extends Page<Filing> {
   limit: number;
@@ -45,6 +53,23 @@ export class FilingsService {
       }
       throw error;
     }
+  }
+
+  findByAccessionNumber(accessionNumber: string): ListedFiling {
+    if (!ACCESSION_NUMBER.test(accessionNumber)) {
+      throw new BadRequestProblem(
+        'INVALID_ACCESSION_NUMBER',
+        'An accession number has the format ##########-##-######, such as 0000320193-26-000026.',
+      );
+    }
+    const listed = this.store.current().filingsByAccession.get(accessionNumber);
+    if (listed === undefined) {
+      throw new NotFoundProblem(
+        'FILING_NOT_FOUND',
+        `No supported company lists the filing ${accessionNumber}.`,
+      );
+    }
+    return listed;
   }
 }
 
