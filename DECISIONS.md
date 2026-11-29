@@ -107,6 +107,17 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - **Each filing lists its companies sorted by CIK as numbers,** so the first company is the one in the URL.
   - **A ticker listed under two companies makes the build fail.** A lookup would otherwise have to guess the company. The six companies' 14 tickers are all different.
 
+## Startup load
+
+- **The app loads all six companies before the server listens** (`src/store/in-memory-filing-store.ts`). Nest awaits the store's `onModuleInit()`, so no request finds the store empty.
+  - The store requests each company's main file, then every page in its `filings.files`: 54 files for the saved data.
+  - **The files load one at a time.** The rate limiter paces the requests anyway, so loading them in parallel wouldn't be faster. One at a time, the load stops at the first file that fails, with no requests left in the queue.
+  - **A file that still fails after its retries stops the startup.** The error, `CompanyLoadError`, names the CIK, the file and the reason. `bootstrap()` logs it and sets exit code 1.
+  - **A new snapshot replaces the current one only once every file has loaded,** so the store never holds part of a company.
+  - A run against SEC at the default 5 requests per second loaded 113,738 filings in 12 s.
+- **Endpoints read data only through `FilingStore.current()`.** A request calls it once, so a refresh (S27) can't mix old and new data within a response.
+- **`createTestApp()` binds `FixtureSecClient`,** so every e2e suite starts with the saved data. A test can pass its own client, such as one with a missing page.
+
 ## Errors
 
 - **Every error is an RFC 9457 problem with a `code`.**
@@ -137,7 +148,7 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **One helper, `test/fakes/saved-sec-data.ts`, is the only code that reads the snapshot,** and a test checks that.
   - It reads only the six companies' files. The folder also holds files of other filers, including an individual's.
   - It caches parsed files for each test file, because Jest gives each test file its own modules. Parsing all 54 files takes under 0.1 s, so that's enough.
-- **`FixtureSecClient` implements `SecClient` on top of that helper.** It records each file it's asked for, so tests can count requests.
+- **`FixtureSecClient` implements `SecClient` on top of that helper.** It records each file it's asked for, so tests can count requests. Files passed to its constructor answer as missing, so tests can make one page fail.
 - **The two error bodies that the SEC client's tests use are copied into `test/fixtures/sec/`.** Prettier skips that folder, so the copies stay exactly as SEC sent them.
 - **CI runs the same checks as the README:** lint, the format check, typecheck, tests and the build, on every push to `main` and every pull request.
   - It reads the Node version from `.nvmrc`, so local runs and CI use the same Node line.

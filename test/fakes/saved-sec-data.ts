@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { SUPPORTED_COMPANY_CIKS } from '../../src/config/supported-companies';
 
+export { mainFileName } from '../../src/sec/sec-client';
+
 // The SEC responses saved on 28 Nov 2026: a frozen snapshot that tests depend
 // on. This is the only code that reads it. The folder also holds files of other
 // filers, including individuals, so only the six companies' files are read.
@@ -20,10 +22,6 @@ const PAGE_FILE = /^CIK(\d{10})-submissions-\d{3}\.json$/;
 // Jest gives each test file its own modules, so this caches per test file.
 // Parsing all 54 files takes under 0.1 s.
 const parsed = new Map<string, unknown>();
-
-export function mainFileName(cik: string): string {
-  return `CIK${cik.padStart(10, '0')}.json`;
-}
 
 export function isSnapshotFile(fileName: string): boolean {
   const paddedCik = (MAIN_FILE.exec(fileName) ?? PAGE_FILE.exec(fileName))?.[1];
