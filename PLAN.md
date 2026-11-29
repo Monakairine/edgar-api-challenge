@@ -67,7 +67,7 @@ src/
   bootstrap.ts                  validates the config, creates the app, sets exit code 1 on failure
   logger.ts                     createLogger(): the JSON logger that bootstrap and the tests share
   app.module.ts                 AppModule.forRoot(config)
-  app.setup.ts                  configureApp(): /v1 prefix, middleware, pipes, filter, error handler, /docs
+  app.setup.ts                  APP_OPTIONS and configureApp(): middleware, /v1 prefix, pipes, filter, /docs
   config/
     config.ts                   AppConfig and parseConfig(): typed, validated settings
     config.module.ts            AppConfigModule: provides AppConfig everywhere
@@ -147,7 +147,7 @@ test/
 **M2. Configuration and HTTP behaviour**
 - [x] [S04. Read and validate the configuration at startup](#s04-read-and-validate-the-configuration-at-startup)
 - [x] [S05. Add a request id to every response](#s05-add-a-request-id-to-every-response)
-- [ ] [S06. Return one problem shape for every error](#s06-return-one-problem-shape-for-every-error)
+- [x] [S06. Return one problem shape for every error](#s06-return-one-problem-shape-for-every-error)
 - [ ] [S07. Log in JSON with the request id](#s07-log-in-json-with-the-request-id)
 
 **M3. SEC access**
@@ -345,9 +345,15 @@ As an API client, I want every error in the same JSON shape, so that I can handl
 - **The codes are part of the contract.** Renaming a code would break clients, but adding one doesn't. The README tells clients to treat an unknown code like its HTTP status.
 - A validation error adds `errors: [{ parameter, message }]`.
 - An unexpected exception gets a 500 problem, whose `detail` doesn't reveal internals.
-- **Errors that Express raises before Nest's routing also become problem responses.** One example is a malformed `%` escape in the path. An Express error handler in `configureApp()` does this.
+- **Errors that Express raises before Nest's routing also become problem responses.** One example is a malformed `%` escape in the path.
+  - Nest's Express adapter wraps such errors in a `BadRequestException`, with the original as its `cause`. So the global filter catches them, and no separate Express handler is needed.
+  - `toProblem()` maps a `BadRequestException` caused by a `URIError` to `INVALID_PATH`.
+- **The app doesn't parse request bodies** (`bodyParser: false` in `APP_OPTIONS`, which `bootstrap()` and `createTestApp()` share).
+  - Every endpoint is a GET. With parsing on, a malformed JSON body became a 500 `INTERNAL_ERROR`.
+  - A future POST endpoint turns parsing back on with `app.useBodyParser('json')`, and adds a 400 code for a malformed body (the developer's decision, 2026-11-29).
+- **`instance` is the request's full path from `originalUrl`, without the query.** Express's `request.path` misses the `/v1` prefix.
 - **`src/common/problem-details/problem-codes.ts`** holds the codes as one TypeScript union, so the compiler rejects a code that isn't in the list.
-- **The modules use two error classes:** `BadRequestProblem` and `NotFoundProblem`. Each takes a code from the list.
+- **The modules use two error classes:** `BadRequestProblem` and `NotFoundProblem`. Each accepts only its own codes, and `PROBLEM_STATUS` defines each code's status.
 - **`toProblem()`** is a plain function that maps an exception to a problem.
 
 **Tests**
@@ -355,9 +361,14 @@ As an API client, I want every error in the same JSON shape, so that I can handl
   - `maps a NotFoundProblem to a 404 problem with its code`
   - `adds errors[] and INVALID_QUERY for a validation error`
   - `maps an unknown error to a 500 INTERNAL_ERROR without its message`
+  - `maps Nest's NotFoundException for an unknown route to ROUTE_NOT_FOUND`
+  - `maps a BadRequestException caused by a URIError to INVALID_PATH`
+  - `leaves out errors when there are none`
 - `test/e2e/errors.e2e-spec.ts`:
-  - `GET /v1/unknown returns a 404 ROUTE_NOT_FOUND problem whose requestId equals X-Request-Id`
+  - `GET /v1/unknown returns a 404 ROUTE_NOT_FOUND problem whose requestId equals X-Request-Id`. The request has a query, and `instance` leaves it out.
   - `an unexpected exception returns a 500 INTERNAL_ERROR problem`. A test-only route throws it.
+  - `ignores a malformed JSON body, because the app parses no bodies`
+  - `a malformed % escape in the path returns a 400 INVALID_PATH problem`, through a test-only route with a path parameter.
 
 ### S07. Log in JSON with the request id
 

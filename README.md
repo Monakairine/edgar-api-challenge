@@ -33,6 +33,42 @@ The server listens on port 3000, and its routes live under `/v1`. It has no endp
 
 Every response carries an `X-Request-Id` header: a UUID that the server creates for each request. The server ignores any `X-Request-Id` that the client sends.
 
+The API only reads requests' paths and queries. It doesn't parse request bodies, so a body is ignored.
+
+## Errors
+
+Every error is a JSON problem (RFC 9457) with the content type `application/problem+json`:
+
+```bash
+curl -s http://localhost:3000/v1/unknown   # 404
+```
+
+```json
+{
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "No endpoint matches this method and path.",
+  "instance": "/v1/unknown",
+  "code": "ROUTE_NOT_FOUND",
+  "requestId": "5b0c7a4e-…"
+}
+```
+
+- **`code` names the error,** so a client can handle errors without parsing `detail`. Treat a code you don't know like its HTTP `status`: new codes may be added, but existing codes never change.
+- **`requestId` equals the response's `X-Request-Id` header.**
+- **A validation error adds `errors`,** with one `{ parameter, message }` entry per problem.
+
+| `code` | Status | When |
+|---|---|---|
+| `INVALID_QUERY` | 400 | A query parameter is unknown, empty or invalid. |
+| `INVALID_ACCESSION_NUMBER` | 400 | The accession number in the path isn't in the `##########-##-######` format. |
+| `INVALID_PATH` | 400 | The path can't be decoded, such as a malformed `%` escape. |
+| `TICKER_NOT_FOUND` | 404 | No supported company has the ticker. |
+| `FILING_NOT_FOUND` | 404 | None of the six companies lists the accession number. |
+| `ROUTE_NOT_FOUND` | 404 | No endpoint matches the method and path. |
+| `INTERNAL_ERROR` | 500 | An unexpected error. Its `detail` never reveals internals. |
+
 ## Configuration
 
 The app reads these environment variables at startup. It loads `.env` when the file exists, and a variable already set in your shell wins over the file.

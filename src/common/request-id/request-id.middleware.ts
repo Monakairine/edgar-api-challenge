@@ -13,3 +13,8 @@ export function assignRequestId(
   response.setHeader(REQUEST_ID_HEADER, randomUUID());
   next();
 }
+
+export function getRequestId(response: Response): string {
+  const requestId = response.getHeader(REQUEST_ID_HEADER);
+  return typeof requestId === 'string' ? requestId : '';
+}
