@@ -114,7 +114,7 @@ test/
 ## How tests work
 
 - **Unit tests** are `*.spec.ts` files next to the code. **End-to-end tests** are `test/e2e/*.e2e-spec.ts`. They start the whole app through `createTestApp()` and send HTTP requests with supertest.
-- **Test runner:** Jest, unless S01's spike shows that Jest needs more than `--experimental-vm-modules` and `isolatedModules` with NestJS 12.
+- **Test runner:** Jest with ts-jest. S01's spike showed that NestJS 12 needs `--experimental-vm-modules` and `isolatedModules: true`, and the `test` script sets both. ts-jest doesn't type-check in that mode, so `npm run typecheck` does.
 - **No network:** `test/setup/no-network.ts` replaces the global `fetch` with one that throws. `fetch` is the only HTTP API the code uses, so a test that tries to reach SEC fails.
 - **SEC data:**
   - `test/fakes/saved-sec-data.ts` reads the saved responses of 28 Nov 2026 (P6), so expected values are fixed. It's the only code that reads `investigation/sec/`. It accepts only the six companies' CIKs, and parses each file once per test worker.
@@ -122,12 +122,12 @@ test/
   - `HttpSecClient` tests inject a fake `fetch` that returns saved status codes and bodies.
 - **Configuration:** tests pass settings explicitly and never read `SEC_USER_AGENT` or `.env`. Test values are placeholders such as `Test Client test@example.com`.
 - **No personal data in fixtures:** tests use only the six companies' files. They never use the files of individual filers in `investigation/sec/api/submissions/`.
-- **Commands:** `npm test` runs the unit and e2e tests. `npm run lint`, `npm run format:check` and `npm run build` complete the checks.
+- **Commands:** `npm test` runs the unit and e2e tests. `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm run build` complete the checks.
 
 ## Definition of done for every story
 
 - The acceptance criteria hold, and the named tests exist and pass.
-- `npm run lint`, `npm run format:check`, `npm test` and `npm run build` pass.
+- `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` pass.
 - Every new environment variable is in `.env.example`, with a placeholder value.
 - No real person's name or email address appears in code, tests or fixtures.
 - **The project runs from a fresh clone after every story.** Each pull request leaves it in a state anyone can run by following the README.
@@ -138,7 +138,7 @@ test/
 ## Checklist
 
 **M1. Project setup**
-- [ ] [S01. Scaffold the NestJS project](#s01-scaffold-the-nestjs-project)
+- [x] [S01. Scaffold the NestJS project](#s01-scaffold-the-nestjs-project)
 - [ ] [S02. Block network access in tests](#s02-block-network-access-in-tests)
 - [ ] [S03. Run lint, tests and build in CI](#s03-run-lint-tests-and-build-in-ci)
 
@@ -194,7 +194,15 @@ As a developer, I want a NestJS project with the agreed tooling, so that every l
    - CI runs `tsc --noEmit` over the tests (S03), because ts-jest doesn't type-check with `isolatedModules: true`.
 4. **If Jest needs more,** stop and ask the developer before switching to Vitest, Nest's default for ESM projects.
 
-**Spike result:** not run yet.
+**Spike result** (Node 26.13.0, Nest CLI 12.0.15 with `--type cjs`, which generates Jest 30.5.2, ts-jest 29.4.15 and TypeScript 6.0.3):
+- With `node --experimental-vm-modules` and `isolatedModules: true`, the generated unit and e2e tests pass.
+- Without the flag, the e2e test fails with Jest's `require` of ES module error. The flag is needed.
+- With `isolatedModules: false`, ts-jest warns that `module: nodenext` is unsupported (TS151002). `isolatedModules: true` is needed.
+- With `isolatedModules: true`, a type error in a test still passes, and `tsc --noEmit` catches it. So the project adds a `typecheck` script, and CI runs it (S03).
+- The build writes `dist/main.js`, and the server answers on Node 26 through `require(esm)`.
+- The generator sets up oxlint for linting. This project keeps ESLint with typescript-eslint, the agreed tool.
+
+**Decision:** keep Jest. Nothing beyond the two expected settings is needed.
 
 **Acceptance criteria**
 - The spike result above is filled in, and the project follows it.
@@ -206,7 +214,7 @@ As a developer, I want a NestJS project with the agreed tooling, so that every l
   - sets `types` to `["node", "jest"]`, because TypeScript 6.0 defaults `types` to `[]`.
 - **`tsconfig.build.json`** leaves tests out, and sets `rootDir` to `src` and `outDir` to `dist`, so the build writes `dist/main.js`. TypeScript 6.0 defaults `rootDir` to the tsconfig's folder.
 - **ESLint** never turns a class that Nest injects into an `import type`. That would remove the runtime metadata Nest needs, so `consistent-type-imports` is off or configured to leave those imports alone.
-- **Scripts:** `start`, `start:dev`, `build`, `lint`, `format`, `format:check` and `test`.
+- **Scripts:** `start`, `start:dev`, `build`, `lint`, `format`, `format:check`, `typecheck` and `test`.
 - **`configureApp(app)`** in `src/app.setup.ts` sets the `/v1` prefix. `main.ts` and the e2e tests both call it, so tests run the production setup.
 - **`createTestApp()`** in `test/e2e/create-test-app.ts` starts the app through `configureApp()`. It accepts extra test-only modules, such as a controller that throws, for the error and log tests. Later stories add fixed settings (S04) and `FixtureSecClient` (S16).
 - **A stub `README.md`** says what the project is and how to run it so far:
@@ -217,13 +225,13 @@ As a developer, I want a NestJS project with the agreed tooling, so that every l
 
   Each later story extends it.
 - **A stub `DECISIONS.md`** records the decisions made so far, starting with the spike result. Each later story extends it.
-- From a fresh clone, `npm ci && npm run lint && npm test && npm run build` passes.
+- From a fresh clone, `npm ci && npm run lint && npm run typecheck && npm test && npm run build` passes.
 
 **Tests**
 - `test/e2e/app.e2e-spec.ts` › `GET /v1/unknown returns 404`
 - `test/docs/markdown-links.spec.ts` › `every relative link in README.md and DECISIONS.md points to an existing file`
 - Manual: the spike's e2e test runs on Node 26 with the recorded settings.
-- Manual: on a fresh clone, follow the stub README, and run the four commands above.
+- Manual: on a fresh clone, follow the stub README, and run the five commands above.
 
 ### S02. Block network access in tests
 
@@ -246,8 +254,7 @@ As a reviewer, I want every push and pull request checked, so that a broken chan
 - **Steps:**
   1. Check out the code.
   2. Set up Node from `.nvmrc`, with the npm cache.
-  3. Run `npm ci`, `npm run lint`, `npm run format:check`, `npm test` and `npm run build`.
-  4. If S01's spike keeps ts-jest with `isolatedModules: true`, also run `tsc --noEmit` over the tests.
+  3. Run `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build`. `typecheck` catches type errors in tests, which ts-jest skips (S01's spike).
 - CI needs no secrets, because tests never call SEC or read `SEC_USER_AGENT`.
 
 **Tests**

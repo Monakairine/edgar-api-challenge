@@ -1,0 +1,5 @@
+dist/
+coverage/
+investigation/
+package-lock.json
+*.md
