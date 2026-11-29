@@ -925,6 +925,7 @@ Local paths are relative to `investigation/`. Fetch time, status and size for ea
 
 **About the saved files**
 
+- **The six companies' 54 submissions files in `sec/api/submissions/` are a frozen snapshot of 28 Nov 2026.** The API's tests read them through `test/fakes/saved-sec-data.ts`, and `test/fixtures/sec/snapshot.sha256` holds their SHA-256 checksums, so a changed file fails the tests. Never re-fetch them in place: fetch into a new folder (see "How to reproduce").
 - Files ending `.headers.txt` hold only the response headers of a HEAD request. They were used for filing documents (Apple's 10-K filing is about 10 MB in total), so each URL could be checked without downloading it.
 - SEC's short-lived bot-management `Set-Cookie` headers were removed from those files; all other files are exactly as received.
 - R40–R43 were made with [`scripts/probe-upstream.sh`](scripts/probe-upstream.sh), because they needed headers `fetch.sh` doesn't send. They're listed in a second manifest, [`sec/upstream/probes.tsv`](sec/upstream/probes.tsv), with the same columns as `sources.tsv`. Each body has its response headers next to it in `<file>.headers.txt` (minus `Set-Cookie`). Files ending `.head` are HEAD requests and have only a headers file. Bodies are saved decoded, except the `declared-no-gzip` probe, which is saved as received.
@@ -939,10 +940,10 @@ SEC requires a contact in the User-Agent, so set your own first:
 export SEC_USER_AGENT="Your Name you@example.com"
 ```
 
-Fetch any URL into `investigation/sec/` (add `--head` for headers only):
+Fetch any URL into a new folder under `investigation/sec/` (add `--head` for headers only). Don't write into `api/submissions/`: it's the frozen snapshot that the tests read, and `test/fixtures/sec/snapshot.sha256` checks it.
 
 ```bash
-investigation/scripts/fetch.sh "https://data.sec.gov/submissions/CIK0000320193.json" api/submissions/CIK0000320193.json
+investigation/scripts/fetch.sh "https://data.sec.gov/submissions/CIK0000320193.json" api/refetch/CIK0000320193.json
 ```
 
 Re-print every count used above from the saved files:
@@ -981,8 +982,8 @@ python3 -I investigation/scripts/inspect-predecessor.py
 
 `scripts/probe-upstream.sh` re-runs the header, conditional-request and error probes. Note that two of its requests deliberately leave out the declared User-Agent.
 
-Download every older submissions page listed in the saved main files (48 requests):
+Download every older submissions page listed in the main files of a folder. Fetch the six companies' main files into that folder first; then it's 48 requests. The script refuses to write into the frozen snapshot, `api/submissions/`.
 
 ```bash
-investigation/scripts/fetch-submission-pages.sh
+investigation/scripts/fetch-submission-pages.sh api/refetch
 ```

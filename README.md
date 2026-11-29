@@ -117,6 +117,8 @@ npm run build
 
 `npm test` runs the unit and end-to-end tests. No test can reach the network: `test/setup/no-network.ts` makes `fetch` fail in every test, so a test that tries to call SEC fails.
 
+Tests that need SEC data read the responses saved on 28 Nov 2026 in `investigation/sec/api/submissions/`, through `test/fakes/saved-sec-data.ts`. Those files are a frozen snapshot, and a checksum test fails if one changes. To fetch fresh data, follow "How to reproduce" in [the findings](investigation/sec-edgar-findings.md#how-to-reproduce), which writes to a new folder.
+
 GitHub Actions runs these five checks on every push to `main` and on every pull request (`.github/workflows/ci.yml`). The workflow needs no secrets.
 
 ## Documents
