@@ -49,6 +49,8 @@ npm run build
 
 `npm test` runs the unit and end-to-end tests. No test can reach the network: `test/setup/no-network.ts` makes `fetch` fail in every test, so a test that tries to call SEC fails.
 
+GitHub Actions runs these five checks on every push to `main` and on every pull request (`.github/workflows/ci.yml`). The workflow needs no secrets.
+
 ## Documents
 
 - [PLAN.md](PLAN.md): the stories, their acceptance criteria and their tests.

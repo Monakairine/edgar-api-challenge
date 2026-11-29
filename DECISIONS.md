@@ -27,3 +27,7 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - A Jest setup file replaces `fetch` in every test with one that rejects. Tests use saved SEC responses, or a fake `fetch`, instead.
   - It rejects with a plain `Error`, not the `TypeError` that `fetch` uses for network failures. The SEC client retries `TypeError`s, and the retries would hide the guard's message.
   - `fetch` is the only HTTP API the code uses, so the guard covers every way a test could call SEC.
+- **CI runs the same checks as the README:** lint, the format check, typecheck, tests and the build, on every push to `main` and every pull request.
+  - It reads the Node version from `.nvmrc`, so local runs and CI use the same Node line.
+  - It needs no secrets, because no test calls SEC or reads `SEC_USER_AGENT`.
+  - It has read-only permissions, and doesn't keep the checkout token, because it never pushes.
