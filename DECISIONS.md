@@ -87,6 +87,14 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - **The waits use the same injected `Clock` as the limiter,** so the tests run on fake time.
 - **`fetch` is injected through a `FETCH` token,** so the client's tests use recorded responses. The SEC module binds it to a wrapper that looks up the global `fetch` on each call, so the test setup's no-network guard also blocks the real client.
 
+## Filings in memory
+
+- **Filings are sorted explicitly, newest first:** `filingDate`, then `acceptanceDateTime`, then `accessionNumber`, all descending (`src/store/filing-order.ts`).
+  - SEC lists filings in this order, but doesn't document it (Q12), so the app doesn't rely on it.
+  - 766 adjacent pairs share both a filing date and an acceptance time, and only the accession number orders them (K31).
+  - Sorting all 113,738 saved filings reproduces SEC's order exactly, and a test checks it.
+  - All three keys are fixed-width strings, so comparing them as strings is the same as comparing their values.
+
 ## Errors
 
 - **Every error is an RFC 9457 problem with a `code`.**
