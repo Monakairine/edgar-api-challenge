@@ -115,6 +115,18 @@ The values above come from SEC's data on 28 Nov 2026. A running app returns the 
 - **For the next page,** send the previous page's `nextCursor` as `cursor`, with the same filters as the first page. `nextCursor` is `null` on the last page.
 - **A bad `limit` or `cursor` gets a 400 `INVALID_QUERY` problem,** whose `errors` entry names the parameter. That includes an empty value, and a cursor from another company's list.
 
+#### Filter by form type
+
+```bash
+curl -s 'http://localhost:3000/v1/companies/AAPL/filings?form=10-K'
+curl -s 'http://localhost:3000/v1/companies/AAPL/filings?form=DEF%2014A'
+```
+
+- **`form` is trimmed, uppercased and matched exactly.** `10-K` doesn't match the amendment `10-K/A` or the older `10-K405`. Ask for each form type on its own.
+- **A form type with a space must be URL-encoded,** as in `DEF%2014A`.
+- **One `form` per request.** A repeated, empty or blank `form` gets a 400 `INVALID_QUERY`.
+- **The next page needs the same filters.** Send `nextCursor` with the first page's `form`. A cursor sent without it, or with a filter the first page didn't have, gets a 400 that names `cursor` and lists the filters it expects.
+
 ## Logs
 
 The app writes one JSON object per line to standard output, and errors to standard error. That covers startup messages, configuration errors and one entry per request:

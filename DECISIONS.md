@@ -150,6 +150,14 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **A cursor that doesn't fit the request gets a 400 `INVALID_QUERY`,** whose `errors[]` entry names `cursor` and carries the decoder's message.
 - **The cursor isn't signed.** A client can read it, but it holds nothing private, and a forged one can only choose where a page of the same list starts.
 
+## Filters
+
+- **`form` is trimmed, uppercased and matched exactly** (`src/filings/filing-filters.ts`, #1, K32). An amendment such as `10-K/A`, or an older variant such as `10-K405`, is another form type.
+  - Prefix matching would add amendments nobody asked for. An alias table would be the API's own taxonomy to maintain.
+  - The request's form is normalised once, before the filter and the cursor see it. So `form=10-k` on the second page fits a cursor made with `form=10-K`.
+- **One rule checks `form`: it must be a string with a non-blank character.** A repeated `form` arrives as an array, and an empty or blank one has no such character, so each case gets one `errors[]` entry.
+- **The filters run before the pagination,** so a page holds `limit` filings that match, and the cursor's key falls inside the filtered list.
+
 ## Errors
 
 - **Every error is an RFC 9457 problem with a `code`.**

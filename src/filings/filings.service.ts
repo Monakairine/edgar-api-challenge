@@ -4,6 +4,11 @@ import { invalidQuery } from '../common/query-validation';
 import { FilingStore } from '../store/filing-store';
 import type { Filing } from '../store/snapshot';
 import { InvalidCursorError } from './cursor';
+import {
+  applyFilters,
+  type FilingFilters,
+  normalizeForm,
+} from './filing-filters';
 import type { FilingListQuery } from './filing-list-query';
 import { type Page, paginate } from './paginate';
 
@@ -20,13 +25,14 @@ export class FilingsService {
   list(ticker: string, query: FilingListQuery): FilingPage {
     const snapshot = this.store.current();
     const { cik } = findCompany(snapshot, ticker);
-    const filings = snapshot.filingsByCik.get(cik) ?? [];
+    const filters = filtersOf(query);
+    const filings = applyFilters(snapshot.filingsByCik.get(cik) ?? [], filters);
     const limit =
       query.limit === undefined ? DEFAULT_LIMIT : Number(query.limit);
     try {
       const page = paginate(filings, {
         cik,
-        filters: {},
+        filters,
         limit,
         cursor: query.cursor,
       });
@@ -38,4 +44,8 @@ export class FilingsService {
       throw error;
     }
   }
+}
+
+function filtersOf(query: FilingListQuery): FilingFilters {
+  return query.form === undefined ? {} : { form: normalizeForm(query.form) };
 }
