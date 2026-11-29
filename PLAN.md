@@ -159,7 +159,7 @@ test/
 - [x] [S12. Retry transient SEC failures](#s12-retry-transient-sec-failures)
 
 **M4. Data in memory**
-- [ ] [S13. Sort filings in SEC's order](#s13-sort-filings-in-secs-order)
+- [x] [S13. Sort filings in SEC's order](#s13-sort-filings-in-secs-order)
 - [ ] [S14. Build one document URL per filing](#s14-build-one-document-url-per-filing)
 - [ ] [S15. Build the snapshot](#s15-build-the-snapshot)
 - [ ] [S16. Load the six companies at startup](#s16-load-the-six-companies-at-startup)
@@ -562,12 +562,15 @@ As an API client, I want filings newest first in a stable order, so that pages n
 **Acceptance criteria**
 - **`compareFilings(a, b)`** in `src/store/filing-order.ts` sorts by `filingDate` descending, then `acceptanceDateTime` descending, then `accessionNumber` descending (K30, K31).
 - The result doesn't depend on the input order.
+- It compares a `FilingSortKey`, the three fields alone, so the cursor (S19) can use it too.
+- `test/fakes/saved-filings.ts` gives a company's full saved history in SEC's order, for this and later tests.
 
 **Tests**
 - `src/store/filing-order.spec.ts`:
   - `orders by filingDate, then acceptanceDateTime, then accessionNumber, all descending`
   - `reproduces SEC's order for all 113,738 saved filings of the six companies`. This includes the 766 ties (Q12).
   - `gives the same result for shuffled input`
+- Manual: without the accession-number key, two of these tests fail.
 
 ### S14. Build one document URL per filing
 
