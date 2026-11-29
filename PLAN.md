@@ -154,7 +154,7 @@ test/
 **M3. SEC access**
 - [x] [S08. Define the SEC client contract and its fixture fake](#s08-define-the-sec-client-contract-and-its-fixture-fake)
 - [x] [S09. Turn SEC's column arrays into typed rows](#s09-turn-secs-column-arrays-into-typed-rows)
-- [ ] [S10. Call SEC over HTTP the way SEC requires](#s10-call-sec-over-http-the-way-sec-requires)
+- [x] [S10. Call SEC over HTTP the way SEC requires](#s10-call-sec-over-http-the-way-sec-requires)
 - [ ] [S11. Pace requests under SEC's rate limit](#s11-pace-requests-under-secs-rate-limit)
 - [ ] [S12. Retry transient SEC failures](#s12-retry-transient-sec-failures)
 
@@ -474,7 +474,8 @@ As someone running the API, I want the app to call SEC with a declared contact a
 **Acceptance criteria**
 - **`HttpSecClient`** in `src/sec/http-sec-client.ts` implements `SecClient`.
   - It gets `fetch` through an explicit injection token, `FETCH`, because a function can't be its own token.
-  - The SEC module binds `SecClient` to `HttpSecClient`, and `FETCH` to Node's global `fetch`.
+  - The SEC module (`src/sec/sec.module.ts`) binds `SecClient` to `HttpSecClient`, and `FETCH` to a wrapper that calls Node's global `fetch` on each call, so the test setup's no-network guard applies to it too.
+  - `AppModule` imports the SEC module from S16 on, when the store first needs SEC data.
 - **URLs:**
   - A main file is `https://data.sec.gov/submissions/CIK##########.json`, with the CIK padded to 10 digits (K1).
   - A page is `https://data.sec.gov/submissions/{fileName}`.
@@ -488,12 +489,16 @@ As someone running the API, I want the app to call SEC with a declared contact a
 **Tests**
 - `src/sec/http-sec-client.spec.ts`:
   - `requests the 10-digit padded URL for CIK 320193`
-  - `sends the configured User-Agent`
+  - `sends the configured User-Agent and asks for gzip`
   - `returns the parsed body of a 200`
   - `maps a 404 with SEC's XML body to SecNotFoundError`, with the `NoSuchKey` body from `test/fixtures/sec/`.
   - `maps a 403 to SecForbiddenError`, with the 403 page from `test/fixtures/sec/`.
   - `maps a non-JSON 200 to SecResponseError`
-- `src/sec/sec.module.spec.ts` › `binds SecClient to HttpSecClient`, with `FETCH` replaced by a fake.
+  - `requests an older page by its file name`
+  - `maps any other status to SecRequestError, which carries the status`
+- `src/sec/sec.module.spec.ts`:
+  - `binds SecClient to HttpSecClient`, with `FETCH` replaced by a fake.
+  - `calls the global fetch, so the no-network guard blocks it in tests`
 
 ### S11. Pace requests under SEC's rate limit
 

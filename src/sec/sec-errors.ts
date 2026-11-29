@@ -11,3 +11,22 @@ export class SecResponseError extends Error {
     this.name = 'SecResponseError';
   }
 }
+
+// SEC answers 403 when it blocks a client or the User-Agent is undeclared, so
+// it doesn't always mean the rate limit was hit (K40).
+export class SecForbiddenError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SecForbiddenError';
+  }
+}
+
+export class SecRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'SecRequestError';
+  }
+}

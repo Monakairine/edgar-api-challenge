@@ -64,6 +64,15 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **`""` becomes `null` only for `reportDate` and `primaryDocument`** (K20, K25), the two fields the API returns as nullable. Other fields keep SEC's value.
 - **CIKs lose their padding at the boundary.** SEC sends `"0000320193"`, and the app uses `"320193"`, the form archive URLs use (K2).
 - **Page file names must match `CIK##########-submissions-###.json`,** because the SEC client builds request URLs from them.
+- **`HttpSecClient` calls SEC the way SEC requires** (`src/sec/http-sec-client.ts`).
+  - It sends the `User-Agent` from `SEC_USER_AGENT` (K40), and asks for gzip. Node's `fetch` would otherwise send `User-Agent: node`.
+  - It pads the CIK to 10 digits for data.sec.gov (K1).
+  - It decides by status code only, because SEC's error bodies are XML or HTML (K42):
+    - 200 gives the JSON, or a `SecResponseError` if the body isn't JSON;
+    - 404 gives a `SecNotFoundError`;
+    - 403 gives a `SecForbiddenError`, meaning blocked or undeclared, not necessarily the rate limit;
+    - anything else gives a `SecRequestError` with the status.
+- **`fetch` is injected through a `FETCH` token,** so the client's tests use recorded responses. The SEC module binds it to a wrapper that looks up the global `fetch` on each call, so the test setup's no-network guard also blocks the real client.
 
 ## Errors
 
