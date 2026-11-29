@@ -152,7 +152,7 @@ test/
 - [x] [S07. Log in JSON with the request id](#s07-log-in-json-with-the-request-id)
 
 **M3. SEC access**
-- [ ] [S08. Define the SEC client contract and its fixture fake](#s08-define-the-sec-client-contract-and-its-fixture-fake)
+- [x] [S08. Define the SEC client contract and its fixture fake](#s08-define-the-sec-client-contract-and-its-fixture-fake)
 - [ ] [S09. Turn SEC's column arrays into typed rows](#s09-turn-secs-column-arrays-into-typed-rows)
 - [ ] [S10. Call SEC over HTTP the way SEC requires](#s10-call-sec-over-http-the-way-sec-requires)
 - [ ] [S11. Pace requests under SEC's rate limit](#s11-pace-requests-under-secs-rate-limit)
@@ -412,16 +412,16 @@ As a developer, I want code to depend on an abstract SEC client, so that tests r
 - **`src/sec/sec-errors.ts`** defines `SecNotFoundError`. S10–S12 add the other SEC errors.
 - **`test/fakes/saved-sec-data.ts`** is the only code that reads `investigation/sec/api/submissions/` (P6).
   - **It reads only the six companies' files,** using an allowlist of their CIKs. That folder also holds files of other filers, including individuals, and tests never read those.
-  - It parses each file once per test worker, so e2e suites don't each parse 20 MB.
+  - It parses each file once per test file and caches it. Jest gives each test file its own modules, so a cache per test worker isn't practical. Parsing all 54 files (18.8 MB) takes about 0.08 s, so that's enough.
   - Every test that needs saved data goes through it, including S13's and S15's.
 - **`FixtureSecClient`** in `test/fakes/fixture-sec-client.ts` implements `SecClient` on top of it.
   - An unknown CIK or page throws `SecNotFoundError`, including a CIK or page that has a saved file but isn't one of the six.
-  - It counts calls, so tests can check how many requests a load makes.
+  - It records each file it's asked for in `requestedFiles`, so tests can check how many requests a load makes.
 - **The snapshot is protected:**
   - `test/fixtures/sec/snapshot.sha256` lists the SHA-256 checksum of each of the 54 files that tests read.
   - `investigation/scripts/fetch-submission-pages.sh` takes an output folder, and the findings' "How to reproduce" section fetches into a new folder. Neither writes into the snapshot.
   - The findings' "About the saved files" section says that tests read the snapshot.
-- **`test/fixtures/sec/`** holds copies of the two saved error bodies that S10 uses: SEC's `NoSuchKey` 404 body and its 403 page.
+- **`test/fixtures/sec/`** holds copies of the two saved error bodies that S10 uses: SEC's `NoSuchKey` 404 body (`not-found-no-such-key.xml`) and its 403 page (`forbidden-undeclared-user-agent.html`). Prettier skips that folder, so the copies stay exactly as received.
 
 **Tests**
 - `test/fakes/fixture-sec-client.spec.ts`:
@@ -430,6 +430,7 @@ As a developer, I want code to depend on an abstract SEC client, so that tests r
   - `throws SecNotFoundError for an unknown CIK`
   - `throws SecNotFoundError for CIK 1288776, which has a saved file but isn't one of the six`
   - `throws SecNotFoundError for the page CIK0001288776-submissions-001.json`
+  - `records every file it is asked for`
 - `test/fakes/saved-sec-data.spec.ts`:
   - `the saved snapshot matches its SHA-256 checksums`
   - `only saved-sec-data.ts mentions investigation/sec among src/ and test/`

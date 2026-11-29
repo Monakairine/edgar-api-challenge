@@ -3,3 +3,4 @@ coverage/
 investigation/
 package-lock.json
 *.md
+test/fixtures/

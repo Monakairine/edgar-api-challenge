@@ -76,6 +76,17 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - A Jest setup file replaces `fetch` in every test with one that rejects. Tests use saved SEC responses, or a fake `fetch`, instead.
   - It rejects with a plain `Error`, not the `TypeError` that `fetch` uses for network failures. The SEC client retries `TypeError`s, and the retries would hide the guard's message.
   - `fetch` is the only HTTP API the code uses, so the guard covers every way a test could call SEC.
+- **Tests read the SEC responses saved during the investigation,** not copies.
+  - The 54 files of the six companies in `investigation/sec/api/submissions/` hold the full history, 113,738 filings, so tests can check the real data's invariants.
+  - Copying them into `test/fixtures/` would duplicate 20 MB.
+- **That snapshot is frozen and guarded.**
+  - `test/fixtures/sec/snapshot.sha256` holds the checksum of each file, and a test compares them.
+  - `fetch-submission-pages.sh` refuses to write into the snapshot, and "How to reproduce" fetches into a new folder.
+- **One helper, `test/fakes/saved-sec-data.ts`, is the only code that reads the snapshot,** and a test checks that.
+  - It reads only the six companies' files. The folder also holds files of other filers, including an individual's.
+  - It caches parsed files for each test file, because Jest gives each test file its own modules. Parsing all 54 files takes under 0.1 s, so that's enough.
+- **`FixtureSecClient` implements `SecClient` on top of that helper.** It records each file it's asked for, so tests can count requests.
+- **The two error bodies that the SEC client's tests use are copied into `test/fixtures/sec/`.** Prettier skips that folder, so the copies stay exactly as SEC sent them.
 - **CI runs the same checks as the README:** lint, the format check, typecheck, tests and the build, on every push to `main` and every pull request.
   - It reads the Node version from `.nvmrc`, so local runs and CI use the same Node line.
   - It needs no secrets, because no test calls SEC or reads `SEC_USER_AGENT`.
