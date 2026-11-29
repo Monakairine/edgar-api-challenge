@@ -11,13 +11,19 @@ export function createQueryValidationPipe(): ValidationPipe {
   return new ValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
-    exceptionFactory: (errors) =>
-      new BadRequestProblem(
-        'INVALID_QUERY',
-        'One or more query parameters are invalid.',
-        toParameterErrors(errors),
-      ),
+    exceptionFactory: (errors) => invalidQuery(toParameterErrors(errors)),
   });
+}
+
+// Also for checks the pipe can't make, such as whether a cursor fits the list.
+export function invalidQuery(
+  errors: readonly ParameterError[],
+): BadRequestProblem {
+  return new BadRequestProblem(
+    'INVALID_QUERY',
+    'One or more query parameters are invalid.',
+    errors,
+  );
 }
 
 export function toParameterErrors(

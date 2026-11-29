@@ -122,6 +122,7 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - **A new snapshot replaces the current one only once every file has loaded,** so the store never holds part of a company.
   - A run against SEC at the default 5 requests per second loaded 113,738 filings in 12 s.
 - **Endpoints read data only through `FilingStore.current()`.** A request calls it once, so a refresh (S27) can't mix old and new data within a response.
+  - `findCompany(snapshot, ticker)` takes the snapshot as an argument. So the filings list reads the company and its filings from the same snapshot.
 - **`createTestApp()` binds `FixtureSecClient`,** so every e2e suite starts with the saved data. A test can pass its own client, such as one with a missing page.
 
 ## Companies
@@ -142,6 +143,11 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **A page reads one filing past `limit`,** so the last page gets `nextCursor: null`, even when it holds exactly `limit` filings.
 - **A cursor only works with the list it came from.** Decoding rejects a malformed cursor, an unknown version, another company's cursor, and a cursor whose filters differ from the request's. The message names the filters the cursor expects.
 - **The version lets a later cursor format reject old cursors** with a clear message instead of misreading them.
+- **`limit` is checked as text,** with the pattern `^(100|[1-9][0-9]?)$`, before it becomes a number.
+  - A conversion to a number first would accept `1e2`, `0x10` or ` 5`.
+  - Each bad value gets one `errors[]` entry, and the validation pipe needs no conversion of its own.
+- **A request without `limit` gets 20,** on every page.
+- **A cursor that doesn't fit the request gets a 400 `INVALID_QUERY`,** whose `errors[]` entry names `cursor` and carries the decoder's message.
 - **The cursor isn't signed.** A client can read it, but it holds nothing private, and a forged one can only choose where a page of the same list starts.
 
 ## Errors
