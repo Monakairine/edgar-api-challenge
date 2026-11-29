@@ -26,11 +26,47 @@ export function matchesForm(
   return filing.form === form;
 }
 
-export function applyFilters<T extends Pick<FilingRow, 'form'>>(
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+// A real calendar date in SEC's YYYY-MM-DD format: 2026-02-30 and 2026-2-3 fail.
+export function isCalendarDate(text: string): boolean {
+  const parts = DATE.exec(text)?.slice(1).map(Number);
+  if (parts === undefined) {
+    return false;
+  }
+  const [year = 0, month = 0, day = 0] = parts;
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysIn(year, month);
+}
+
+function daysIn(year: number, month: number): number {
+  if (month === 2) {
+    const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    return leap ? 29 : 28;
+  }
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
+type FilterableFiling = Pick<FilingRow, 'form' | 'filingDate'>;
+
+export function applyFilters<T extends FilterableFiling>(
   filings: readonly T[],
-  { form }: FilingFilters,
+  filters: FilingFilters,
 ): readonly T[] {
-  return form === undefined
-    ? filings
-    : filings.filter((filing) => matchesForm(filing, form));
+  if (FILTER_NAMES.every((name) => filters[name] === undefined)) {
+    return filings;
+  }
+  return filings.filter((filing) => matchesFilters(filing, filters));
+}
+
+// Both ends of the range are included (#5). YYYY-MM-DD dates compare correctly
+// as strings.
+function matchesFilters(
+  filing: FilterableFiling,
+  { form, filingDateFrom, filingDateTo }: FilingFilters,
+): boolean {
+  return (
+    (form === undefined || matchesForm(filing, form)) &&
+    (filingDateFrom === undefined || filing.filingDate >= filingDateFrom) &&
+    (filingDateTo === undefined || filing.filingDate <= filingDateTo)
+  );
 }
