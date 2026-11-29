@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { configureApp } from './app.setup';
+import { APP_OPTIONS, configureApp } from './app.setup';
 import { ConfigError, type Environment, parseConfig } from './config/config';
 
 const logger = new Logger('Bootstrap');
@@ -12,6 +12,7 @@ export async function bootstrap(env: Environment): Promise<void> {
     // Without this, Nest calls process.abort() when startup fails, and the
     // process ends with exit code 134 instead of 1.
     const app = await NestFactory.create(AppModule.forRoot(config), {
+      ...APP_OPTIONS,
       abortOnError: false,
     });
     configureApp(app);

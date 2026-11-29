@@ -43,6 +43,21 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - The response header is the only place the id is kept. Later code, such as error responses and logs, reads it back from there.
   - `configureApp()` registers the middleware with `app.use()` before anything else, so unknown routes and errors get an id too.
 
+## Errors
+
+- **Every error is an RFC 9457 problem with a `code`.**
+  - It has `type: "about:blank"`, `title` (the HTTP status text), `status`, `detail`, `instance` (the path without the query), `code` and `requestId`. Validation errors add `errors`.
+  - `type` stays `about:blank` for simplicity, and `code` tells errors apart.
+  - The seven codes are part of the contract, so codes are only ever added, never renamed.
+- **Each code's status is defined next to it** (`PROBLEM_STATUS`), so a code can't be sent with the wrong status. `BadRequestProblem` and `NotFoundProblem` accept only their own codes.
+- **There's no 502 and no code for SEC failures.** While the data loads at startup, no request reaches SEC.
+- **One global filter maps every exception.**
+  - Nest's Express adapter wraps errors that Express raises before routing in a `BadRequestException`, and keeps the original as its `cause`. So an undecodable path parameter, a `URIError`, reaches the same filter and becomes `INVALID_PATH`, with no separate Express handler.
+  - Anything unexpected becomes `INTERNAL_ERROR`, without its message.
+- **The app doesn't parse request bodies (`bodyParser: false`).**
+  - Every endpoint is a GET, and with parsing on, a malformed JSON body became a 500.
+  - A future POST endpoint would turn parsing back on with `app.useBodyParser('json')`, and add a 400 code for a malformed body, which doesn't break existing clients.
+
 ## Tests
 
 - **No test can reach the network.**
