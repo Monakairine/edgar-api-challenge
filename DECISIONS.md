@@ -36,6 +36,13 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **An empty optional variable, such as `PORT=`, means "use the default",** the same as leaving it out.
 - **`AppConfig` is an abstract class,** so Nest can use it as the injection token without `@Inject()`. `SecClient` (S08) follows the same pattern.
 
+## Requests
+
+- **Every response carries an `X-Request-Id`, a UUID the server creates.**
+  - It ignores any id the client sends. A client's value would go into the logs unchecked, and two clients could send the same one.
+  - The response header is the only place the id is kept. Later code, such as error responses and logs, reads it back from there.
+  - `configureApp()` registers the middleware with `app.use()` before anything else, so unknown routes and errors get an id too.
+
 ## Tests
 
 - **No test can reach the network.**
