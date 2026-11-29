@@ -132,6 +132,18 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - A retired ticker such as `FB` gets the same 404, because the index holds only the tickers SEC lists now (#7, K6).
 - **The response names each field of the company,** so a field added to the snapshot's `Company` doesn't reach the API by accident.
 
+## Pagination
+
+- **A cursor holds a position, not an offset** (`src/filings/cursor.ts`). It's base64url JSON with a format version, the CIK, the filters and the sort key of the page's last filing.
+  - `limit` isn't in it, so each page may use another size (P10).
+- **The next page starts at the first filing that sorts after that key** (`src/filings/paginate.ts`). A binary search with `compareFilings` finds it.
+  - Filings added at the top don't push the old ones into the next page, so nothing repeats.
+  - The next page still works when the key's own filing is gone, because the search needs only the order.
+- **A page reads one filing past `limit`,** so the last page gets `nextCursor: null`, even when it holds exactly `limit` filings.
+- **A cursor only works with the list it came from.** Decoding rejects a malformed cursor, an unknown version, another company's cursor, and a cursor whose filters differ from the request's. The message names the filters the cursor expects.
+- **The version lets a later cursor format reject old cursors** with a clear message instead of misreading them.
+- **The cursor isn't signed.** A client can read it, but it holds nothing private, and a forged one can only choose where a page of the same list starts.
+
 ## Errors
 
 - **Every error is an RFC 9457 problem with a `code`.**
