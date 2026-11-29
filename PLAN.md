@@ -168,7 +168,7 @@ test/
 - [x] [S17. Look up a company by ticker](#s17-look-up-a-company-by-ticker)
 - [x] [S18. Validate query parameters](#s18-validate-query-parameters)
 - [x] [S19. Encode cursors and select pages](#s19-encode-cursors-and-select-pages)
-- [ ] [S20. List a company's filings, page by page](#s20-list-a-companys-filings-page-by-page)
+- [x] [S20. List a company's filings, page by page](#s20-list-a-companys-filings-page-by-page)
 - [ ] [S21. Filter by form type](#s21-filter-by-form-type)
 - [ ] [S22. Filter by filing date range](#s22-filter-by-filing-date-range)
 - [ ] [S23. Get a filing by accession number](#s23-get-a-filing-by-accession-number)

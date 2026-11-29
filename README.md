@@ -78,6 +78,43 @@ curl -s 'http://localhost:3000/v1/companies/AAPL?x=1'   # 400
 }
 ```
 
+### List a company's filings
+
+```bash
+curl -s 'http://localhost:3000/v1/companies/AAPL/filings?limit=2'   # 200
+```
+
+```json
+{
+  "data": [
+    {
+      "accessionNumber": "0001950047-26-011560",
+      "form": "144",
+      "filingDate": "2026-11-27",
+      "reportDate": null,
+      "primaryDocumentUrl": "https://www.sec.gov/Archives/edgar/data/320193/000195004726011560/xsl144X01/primary_doc.xml"
+    },
+    {
+      "accessionNumber": "0001140361-26-045775",
+      "form": "4",
+      "filingDate": "2026-11-25",
+      "reportDate": "2026-11-24",
+      "primaryDocumentUrl": "https://www.sec.gov/Archives/edgar/data/320193/000114036126045775/xslF345X06/form4.xml"
+    }
+  ],
+  "page": { "limit": 2, "nextCursor": "eyJ2ZXJzaW9uIjox…" }
+}
+```
+
+The values above come from SEC's data on 28 Nov 2026. A running app returns the data it loaded at startup.
+
+- **Filings come newest first:** by `filingDate`, then by SEC's acceptance time, then by `accessionNumber`, all descending. That's the order SEC lists them in.
+- **The list holds every filing SEC lists under the company,** including filings that others made about it, such as an investor's SC 13G.
+- **`reportDate` is `null`** when SEC gives no report date. **`primaryDocumentUrl` is `null`** when SEC gives no primary document.
+- **`limit`** is a whole number from 1 to 100, and the default is 20. Each page may use a different `limit`, and `page.limit` shows the size used.
+- **For the next page,** send the previous page's `nextCursor` as `cursor`, with the same filters as the first page. `nextCursor` is `null` on the last page.
+- **A bad `limit` or `cursor` gets a 400 `INVALID_QUERY` problem,** whose `errors` entry names the parameter. That includes an empty value, and a cursor from another company's list.
+
 ## Logs
 
 The app writes one JSON object per line to standard output, and errors to standard error. That covers startup messages, configuration errors and one entry per request:
