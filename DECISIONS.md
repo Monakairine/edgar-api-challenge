@@ -45,7 +45,7 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - `configureApp()` registers the middleware with `app.use()` before anything else, so unknown routes and errors get an id too.
 - **One global validation pipe checks each endpoint's query DTO** (`src/common/query-validation.ts`). It uses Nest's `ValidationPipe`, with `class-validator` and `class-transformer`.
   - It rejects any parameter the DTO doesn't declare, with a 400 `INVALID_QUERY`. So a typo such as `fom=10-K` fails, instead of returning an unfiltered list.
-  - **Every endpoint declares a query DTO,** even one that takes no parameter. The company lookup's `CompanyQuery` is empty. Without a DTO, the pipe has nothing to check, and unknown parameters pass.
+  - **Every endpoint declares a query DTO,** even one that takes no parameter. The two lookups declare `NoQuery`, an empty DTO in `src/common/no-query.ts`. Without a DTO, the pipe has nothing to check, and unknown parameters pass.
   - **`errors[]` has one entry per broken rule,** with the parameter's name. An unknown parameter gets the message "x isn't a parameter of this endpoint." Other rules keep class-validator's message.
   - The only validated input is a GET's query, so every validation error is an `INVALID_QUERY`.
 
@@ -149,6 +149,13 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **A request without `limit` gets 20,** on every page.
 - **A cursor that doesn't fit the request gets a 400 `INVALID_QUERY`,** whose `errors[]` entry names `cursor` and carries the decoder's message.
 - **The cursor isn't signed.** A client can read it, but it holds nothing private, and a forged one can only choose where a page of the same list starts.
+
+## Filing lookup
+
+- **`GET /v1/filings/{accessionNumber}` reads the snapshot's accession index,** across the six companies.
+  - `companies` lists every supported company that lists the filing, sorted by CIK as numbers. The first one is the CIK in `primaryDocumentUrl`, so the URL matches the one in each company's list (#13).
+- **Only the dashed format `##########-##-######` is accepted** (#15, K9). The 18-digit form without dashes gets a 400 `INVALID_ACCESSION_NUMBER`, like any other shape.
+- **A well-formed number that no supported company lists gets a 404 `FILING_NOT_FOUND`** (#6). Google Inc.'s filings, under CIK 1288776, are one example: Alphabet's history doesn't include them (#10).
 
 ## Filters
 

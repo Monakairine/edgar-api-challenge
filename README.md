@@ -142,6 +142,34 @@ curl -s 'http://localhost:3000/v1/companies/NFLX/filings?form=SC%2013G&filingDat
 
 Send `nextCursor` with the first page's `form`, `filingDateFrom` and `filingDateTo`. A cursor sent without one of them, or with a filter the first page didn't have, gets a 400 that names `cursor` and lists the filters it expects.
 
+### Get a filing by accession number
+
+```bash
+curl -s http://localhost:3000/v1/filings/0000769993-05-000151   # 200
+```
+
+```json
+{
+  "data": {
+    "accessionNumber": "0000769993-05-000151",
+    "form": "SC 13G",
+    "filingDate": "2005-02-08",
+    "reportDate": null,
+    "primaryDocumentUrl": "https://www.sec.gov/Archives/edgar/data/886982/000076999305000151/netflixinc.txt",
+    "companies": [
+      { "cik": "886982", "name": "GOLDMAN SACHS GROUP INC" },
+      { "cik": "1065280", "name": "NETFLIX INC" }
+    ]
+  }
+}
+```
+
+- **`companies` lists the supported companies that list the filing,** sorted by CIK as numbers. This SC 13G is Goldman Sachs's filing about Netflix, so both list it.
+- **`primaryDocumentUrl` is the same as in each company's list.** It uses the first company's CIK.
+- **The accession number must have the format `##########-##-######`.** Any other shape, including the 18-digit form without dashes, gets a 400 `INVALID_ACCESSION_NUMBER` problem.
+- **A number that none of the six companies lists gets a 404 `FILING_NOT_FOUND` problem.**
+- **The lookup takes no query parameters.** Any parameter gets a 400 `INVALID_QUERY` problem.
+
 ## Logs
 
 The app writes one JSON object per line to standard output, and errors to standard error. That covers startup messages, configuration errors and one entry per request:
