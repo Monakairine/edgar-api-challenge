@@ -118,6 +118,14 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **Endpoints read data only through `FilingStore.current()`.** A request calls it once, so a refresh (S27) can't mix old and new data within a response.
 - **`createTestApp()` binds `FixtureSecClient`,** so every e2e suite starts with the saved data. A test can pass its own client, such as one with a missing page.
 
+## Companies
+
+- **A ticker is trimmed and uppercased, then matched exactly** against the `tickers` in the six submissions files (`src/companies/ticker.ts`, #8, K3). SEC lists tickers in uppercase, so `aapl` finds Apple.
+  - Every ticker of a company works, such as `GOOGM` or `GS-PA` (#4, K5).
+  - There's no format check and no alias, such as `GS.PA` for `GS-PA` (K4). A ticker SEC doesn't list gets a 404 `TICKER_NOT_FOUND`.
+  - A retired ticker such as `FB` gets the same 404, because the index holds only the tickers SEC lists now (#7, K6).
+- **The response names each field of the company,** so a field added to the snapshot's `Company` doesn't reach the API by accident.
+
 ## Errors
 
 - **Every error is an RFC 9457 problem with a `code`.**
