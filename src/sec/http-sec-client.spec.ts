@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { FakeClock } from '../../test/fakes/fake-clock';
 import type { AppConfig } from '../config/config';
 import { type Fetch, HttpSecClient } from './http-sec-client';
+import { RateLimiter } from './rate-limiter';
 import {
   SecForbiddenError,
   SecNotFoundError,
@@ -23,13 +25,36 @@ function savedBody(fileName: string): string {
 }
 
 function clientAnswering(status: number, body: string) {
+  const clock = new FakeClock();
+  const limiter = new RateLimiter(config.secMaxRequestsPerSecond, clock);
   const fetch = jest.fn<ReturnType<Fetch>, Parameters<Fetch>>(() =>
     Promise.resolve(new Response(body, { status })),
   );
-  return { fetch, client: new HttpSecClient(fetch, config) };
+  return {
+    clock,
+    fetch,
+    limiter,
+    client: new HttpSecClient(fetch, config, limiter),
+  };
 }
 
 describe('HttpSecClient', () => {
+  it('sends each request through the limiter', async () => {
+    const { clock, fetch, limiter, client } = clientAnswering(200, '{}');
+    const schedule = jest.spyOn(limiter, 'schedule');
+    const fetchTimes: number[] = [];
+    fetch.mockImplementation(() => {
+      fetchTimes.push(clock.now());
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    await client.getSubmissions('320193');
+    await client.getSubmissionsPage('CIK0000320193-submissions-001.json');
+
+    expect(schedule).toHaveBeenCalledTimes(2);
+    expect(fetchTimes).toEqual([0, 200]);
+  });
+
   it('requests the 10-digit padded URL for CIK 320193', async () => {
     const { fetch, client } = clientAnswering(200, '{}');
 

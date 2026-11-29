@@ -72,6 +72,12 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
     - 404 gives a `SecNotFoundError`;
     - 403 gives a `SecForbiddenError`, meaning blocked or undeclared, not necessarily the rate limit;
     - anything else gives a `SecRequestError` with the status.
+- **Every request to SEC goes through one `RateLimiter`.**
+  - It starts requests at least 1000/N ms apart, where N is `SEC_MAX_REQUESTS_PER_SECOND` (default 5). So no one-second window holds more than N starts. SEC allows 10 per IP address and sends no rate-limit headers (K41).
+  - Spacing the starts is simpler than counting a sliding window, and gives the same bound.
+  - Requests wait in a queue, so they start in arrival order, and a failed request doesn't break the pacing.
+  - The limit applies to one process.
+  - The limiter takes a `Clock` (`now` and `sleep`), so its tests run on a fake clock in no time.
 - **`fetch` is injected through a `FETCH` token,** so the client's tests use recorded responses. The SEC module binds it to a wrapper that looks up the global `fetch` on each call, so the test setup's no-network guard also blocks the real client.
 
 ## Errors

@@ -155,7 +155,7 @@ test/
 - [x] [S08. Define the SEC client contract and its fixture fake](#s08-define-the-sec-client-contract-and-its-fixture-fake)
 - [x] [S09. Turn SEC's column arrays into typed rows](#s09-turn-secs-column-arrays-into-typed-rows)
 - [x] [S10. Call SEC over HTTP the way SEC requires](#s10-call-sec-over-http-the-way-sec-requires)
-- [ ] [S11. Pace requests under SEC's rate limit](#s11-pace-requests-under-secs-rate-limit)
+- [x] [S11. Pace requests under SEC's rate limit](#s11-pace-requests-under-secs-rate-limit)
 - [ ] [S12. Retry transient SEC failures](#s12-retry-transient-sec-failures)
 
 **M4. Data in memory**
@@ -505,7 +505,9 @@ As someone running the API, I want the app to call SEC with a declared contact a
 As someone running the API, I want the app to stay under SEC's 10 requests per second, so that SEC doesn't limit my IP address.
 
 **Acceptance criteria**
-- **`src/sec/rate-limiter.ts`** starts at most N requests in any second, where N is `SEC_MAX_REQUESTS_PER_SECOND` (default 5). It takes a clock and a sleep function, so tests run on fake time.
+- **`src/sec/rate-limiter.ts`** starts at most N requests in any second, where N is `SEC_MAX_REQUESTS_PER_SECOND` (default 5). It does that by starting requests at least 1000/N ms apart.
+  - It takes a `Clock`, with `now()` and `sleep()`, so tests run on fake time with `test/fakes/fake-clock.ts`.
+  - The SEC module builds it from `AppConfig`, and `HttpSecClient` receives it.
 - Waiting requests start in arrival order.
 - `HttpSecClient` sends every request through the limiter.
 - The limit applies to one process. S25 documents that two processes share SEC's budget (K41).
@@ -515,7 +517,9 @@ As someone running the API, I want the app to stay under SEC's 10 requests per s
   - `starts at most 5 requests in any second by default`
   - `uses the configured limit`
   - `keeps arrival order`
+  - `keeps pacing after a request fails`
 - `src/sec/http-sec-client.spec.ts` › `sends each request through the limiter`
+- Manual: with the spacing set to 0, four of these tests fail.
 
 ### S12. Retry transient SEC failures
 
