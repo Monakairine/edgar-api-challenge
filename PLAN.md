@@ -140,7 +140,7 @@ test/
 **M1. Project setup**
 - [x] [S01. Scaffold the NestJS project](#s01-scaffold-the-nestjs-project)
 - [x] [S02. Block network access in tests](#s02-block-network-access-in-tests)
-- [ ] [S03. Run lint, tests and build in CI](#s03-run-lint-tests-and-build-in-ci)
+- [x] [S03. Run lint, tests and build in CI](#s03-run-lint-tests-and-build-in-ci)
 
 **M2. Configuration and HTTP behaviour**
 - [ ] [S04. Read and validate the configuration at startup](#s04-read-and-validate-the-configuration-at-startup)
