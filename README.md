@@ -35,6 +35,18 @@ Every response carries an `X-Request-Id` header: a UUID that the server creates 
 
 The API only reads requests' paths and queries. It doesn't parse request bodies, so a body is ignored.
 
+## Logs
+
+The app writes one JSON object per line to standard output, and errors to standard error. That covers startup messages, configuration errors and one entry per request:
+
+```json
+{"level":"log","pid":4242,"timestamp":1764412800000,"message":"request completed","context":"Request","requestId":"5b0c7a4e-…","method":"GET","path":"/v1/unknown","query":"form=10-K","status":404,"durationMs":2}
+```
+
+- `requestId` matches the response's `X-Request-Id`, so a request id from a response leads to its entries.
+- A 500 adds an error entry with the same `requestId`, the `code` and `error: { name, message, stack }`. A 4xx is logged only as its request entry.
+- The query is logged in full, because the API's parameters carry no personal data.
+
 ## Errors
 
 Every error is a JSON problem (RFC 9457) with the content type `application/problem+json`:
