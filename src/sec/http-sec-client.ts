@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AppConfig } from '../config/config';
 import { CLOCK, type Clock, RateLimiter } from './rate-limiter';
-import { SecClient } from './sec-client';
+import { mainFileName, SecClient } from './sec-client';
 import {
   SecForbiddenError,
   SecNotFoundError,
@@ -30,8 +30,7 @@ export class HttpSecClient implements SecClient {
   ) {}
 
   getSubmissions(cik: string): Promise<unknown> {
-    // data.sec.gov answers 404 unless the CIK has exactly 10 digits (K1).
-    return this.getJson(`${SUBMISSIONS_URL}CIK${cik.padStart(10, '0')}.json`);
+    return this.getJson(`${SUBMISSIONS_URL}${mainFileName(cik)}`);
   }
 
   getSubmissionsPage(fileName: string): Promise<unknown> {

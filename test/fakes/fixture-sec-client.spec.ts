@@ -46,6 +46,16 @@ describe('FixtureSecClient', () => {
     ).rejects.toBeInstanceOf(SecNotFoundError);
   });
 
+  it('throws SecNotFoundError for a file it was told is missing', async () => {
+    const withoutPage = new FixtureSecClient([
+      'CIK0000320193-submissions-001.json',
+    ]);
+
+    await expect(
+      withoutPage.getSubmissionsPage('CIK0000320193-submissions-001.json'),
+    ).rejects.toBeInstanceOf(SecNotFoundError);
+  });
+
   it('records every file it is asked for', async () => {
     await client.getSubmissions('320193');
     await client.getSubmissionsPage('CIK0000320193-submissions-001.json');

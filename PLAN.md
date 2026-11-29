@@ -162,7 +162,7 @@ test/
 - [x] [S13. Sort filings in SEC's order](#s13-sort-filings-in-secs-order)
 - [x] [S14. Build one document URL per filing](#s14-build-one-document-url-per-filing)
 - [x] [S15. Build the snapshot](#s15-build-the-snapshot)
-- [ ] [S16. Load the six companies at startup](#s16-load-the-six-companies-at-startup)
+- [x] [S16. Load the six companies at startup](#s16-load-the-six-companies-at-startup)
 
 **M5. Endpoints**
 - [ ] [S17. Look up a company by ticker](#s17-look-up-a-company-by-ticker)
@@ -845,7 +845,7 @@ As a first-time user, I want to run the API and try every endpoint by following 
   1. Run `nvm install`, which reads `.nvmrc` and installs Node 26 if needed.
   2. Run `npm ci`.
   3. Run `cp .env.example .env` and set `SEC_USER_AGENT`.
-  4. Run `npm start`, and wait for the log entry that reports the loaded filings (S16). That takes about 11 s, an estimate.
+  4. Run `npm start`, and wait for the log entry that reports the loaded filings (S16). That took 12 s in a run against SEC at the default rate.
 - **Curl examples** for each endpoint and each kind of error, each with its expected status and a shortened response (P9).
 - **Behaviour a user needs to know:**
   - the data is as of startup (until S27);

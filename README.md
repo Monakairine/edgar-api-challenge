@@ -29,6 +29,14 @@ Then edit `.env` and set `SEC_USER_AGENT` to your name and email address. SEC as
 npm start
 ```
 
+Before the server listens, the app loads the full filing history of the six companies from SEC: 54 files at 5 requests per second. That took 12 s in a run at the default rate. The app logs an entry when the load ends:
+
+```json
+{"level":"log","pid":4242,"timestamp":1764412800000,"message":"Loaded the filings","context":"FilingStore","companies":6,"filings":113738,"durationMs":12026}
+```
+
+If a file still fails after its retries, the app logs which company and file failed, and exits with code 1.
+
 The server listens on port 3000, and its routes live under `/v1`. It has no endpoints yet, so every request gets a 404.
 
 Every response carries an `X-Request-Id` header: a UUID that the server creates for each request. The server ignores any `X-Request-Id` that the client sends.

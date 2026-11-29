@@ -8,10 +8,19 @@ import {
 } from './saved-sec-data';
 
 // A SecClient that answers from the saved snapshot. It records every file it's
-// asked for, so tests can check how many requests a load makes.
+// asked for, so tests can check how many requests a load makes. The files in
+// missingFiles answer as if SEC didn't have them.
 export class FixtureSecClient implements SecClient {
   readonly requestedFiles: string[] = [];
-  private readonly available = new Set(snapshotFileNames());
+  private readonly available: Set<string>;
+
+  constructor(missingFiles: readonly string[] = []) {
+    this.available = new Set(
+      snapshotFileNames().filter(
+        (fileName) => !missingFiles.includes(fileName),
+      ),
+    );
+  }
 
   getSubmissions(cik: string): Promise<unknown> {
     return this.read(mainFileName(cik));
