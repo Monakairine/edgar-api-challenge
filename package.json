@@ -32,6 +32,9 @@
     "transform": {
       "^.+\\.ts$": "ts-jest"
     },
+    "setupFiles": [
+      "<rootDir>/test/setup/no-network.ts"
+    ],
     "testEnvironment": "node"
   },
   "dependencies": {

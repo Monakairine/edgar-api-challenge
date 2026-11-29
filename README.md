@@ -47,7 +47,7 @@ npm test
 npm run build
 ```
 
-`npm test` runs the unit and end-to-end tests. No test calls SEC.
+`npm test` runs the unit and end-to-end tests. No test can reach the network: `test/setup/no-network.ts` makes `fetch` fail in every test, so a test that tries to call SEC fails.
 
 ## Documents
 
