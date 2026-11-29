@@ -69,7 +69,9 @@ src/
   app.module.ts                 AppModule.forRoot(config)
   app.setup.ts                  configureApp(): /v1 prefix, middleware, pipes, filter, error handler, /docs
   config/
-    config.ts                   parseConfig(): typed, validated settings
+    config.ts                   AppConfig and parseConfig(): typed, validated settings
+    config.module.ts            AppConfigModule: provides AppConfig everywhere
+    env-file.ts                 loadEnvFile(): .env without overriding the shell
     supported-companies.ts      the six CIKs
   common/                       only code that two or more modules use
     problem-details/            problem body, codes, error classes, exception filter
@@ -143,7 +145,7 @@ test/
 - [x] [S03. Run lint, tests and build in CI](#s03-run-lint-tests-and-build-in-ci)
 
 **M2. Configuration and HTTP behaviour**
-- [ ] [S04. Read and validate the configuration at startup](#s04-read-and-validate-the-configuration-at-startup)
+- [x] [S04. Read and validate the configuration at startup](#s04-read-and-validate-the-configuration-at-startup)
 - [ ] [S05. Add a request id to every response](#s05-add-a-request-id-to-every-response)
 - [ ] [S06. Return one problem shape for every error](#s06-return-one-problem-shape-for-every-error)
 - [ ] [S07. Log in JSON with the request id](#s07-log-in-json-with-the-request-id)
@@ -268,10 +270,12 @@ As someone running the API, I want the app to refuse to start with a missing or 
 
 **Acceptance criteria**
 - **Configuration has three steps, each with one owner.** There's no `@nestjs/config`.
-  1. **Load:** Node reads `.env` into `process.env` when the file exists, and variables already set in the environment win. No library is involved. The story picks `--env-file-if-exists=.env` or `process.loadEnvFile()`, whichever works for both `npm start` and `npm run start:dev`.
+  1. **Load:** `loadEnvFile()` in `src/config/env-file.ts` reads `.env` with Node's `util.parseEnv` when the file exists. It copies only the variables that aren't already set, so the shell's environment wins. No library is involved. `main.ts` calls it, so it works for both `npm start` and `npm run start:dev`. It takes the target object as a parameter, because Jest gives each test file its own `process.env`, and a test couldn't see what `process.loadEnvFile()` writes.
   2. **Validate:** `parseConfig(env)` in `src/config/config.ts` is a plain function. It returns a typed `AppConfig`, or throws one error that lists every invalid variable. It reads no file and no `process.env`.
-  3. **Provide:** `AppModule.forRoot(config)` registers `AppConfig` as a provider, and modules inject the typed `AppConfig`.
-- **`bootstrap(env)`** in `src/bootstrap.ts` runs these steps in order and creates the app with `abortOnError: false`. If validation or startup fails, it logs the error and sets `process.exitCode = 1`. `main.ts` only calls `bootstrap(process.env)`.
+  3. **Provide:** `AppModule.forRoot(config)` imports `AppConfigModule.forRoot(config)`, a global module that provides `AppConfig`. Modules inject the typed `AppConfig`, an abstract class used as the injection token.
+- **`main.ts` calls `loadEnvFile()`, then `bootstrap(process.env)`.**
+  - `bootstrap(env)` in `src/bootstrap.ts` validates the config, then creates the app with `abortOnError: false`. If validation or startup fails, it logs the error and sets `process.exitCode = 1`.
+  - `bootstrap()` doesn't load `.env` itself, so its tests never read a developer's real `.env`.
 - **Tests never load `.env`.** `createTestApp()` passes fixed settings to `AppModule.forRoot()`, so local runs and CI behave the same.
 - **`SEC_USER_AGENT` is required.**
   - An empty or whitespace-only value counts as missing.
@@ -295,8 +299,11 @@ As someone running the API, I want the app to refuse to start with a missing or 
   - `rejects PORT values 0, 65536 and abc`
   - `lists every invalid variable in one error`
 - `src/config/env-example.spec.ts` › `.env.example lists every variable parseConfig reads`
-- `src/config/env-loading.spec.ts` › `a variable already in the environment wins over .env`. It runs Node in a child process, with a temporary `.env` file and no network.
+- `src/config/env-loading.spec.ts`, with a temporary `.env` file and a plain object as the environment:
+  - `a variable already in the environment wins over .env`
+  - `does nothing when the file does not exist`
 - `src/bootstrap.spec.ts` › `sets exit code 1 and logs the error when the config is invalid`
+- `src/app.module.spec.ts` › `provides the config passed to AppModule.forRoot`
 - Manual: `SEC_USER_AGENT= npm start` exits with code 1 and prints the error. From S07 on, the error is a JSON log entry.
 
 ### S05. Add a request id to every response
