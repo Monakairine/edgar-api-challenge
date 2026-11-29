@@ -59,6 +59,24 @@ curl -s http://localhost:3000/v1/companies/AAPL   # 200
 - **Every ticker of a company works,** such as `GOOGM` for Alphabet or `GS-PA` for Goldman Sachs.
 - **`name` is SEC's name for the company, exactly as SEC sends it,** such as `NETFLIX INC`.
 - **An unknown ticker gets a 404 `TICKER_NOT_FOUND` problem.** That includes a retired ticker such as `FB`, and the ticker of a company outside the six.
+- **The lookup takes no query parameters.** Any parameter gets a 400 `INVALID_QUERY` problem, with one `errors` entry per parameter:
+
+```bash
+curl -s 'http://localhost:3000/v1/companies/AAPL?x=1'   # 400
+```
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "One or more query parameters are invalid.",
+  "instance": "/v1/companies/AAPL",
+  "code": "INVALID_QUERY",
+  "requestId": "5b0c7a4e-…",
+  "errors": [{ "parameter": "x", "message": "x isn't a parameter of this endpoint." }]
+}
+```
 
 ## Logs
 

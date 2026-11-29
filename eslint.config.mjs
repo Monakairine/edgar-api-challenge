@@ -18,6 +18,12 @@ export default defineConfig(
       // Nest reads constructor parameter types at runtime to inject dependencies.
       // An `import type` erases that metadata, so this rule must stay off.
       '@typescript-eslint/consistent-type-imports': 'off',
+      // A handler declares its query DTO so the validation pipe checks the
+      // query, even when it reads no parameter. Such an argument starts with _.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_' },
+      ],
     },
   },
   {

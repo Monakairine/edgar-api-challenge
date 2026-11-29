@@ -19,6 +19,7 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **ESLint with typescript-eslint's type-checked rules.**
   - The rules include `no-floating-promises` and `no-unsafe-*`. NestJS 12's project generator sets up oxlint instead, and this project keeps ESLint.
   - `consistent-type-imports` stays off. Nest reads constructor parameter types at runtime, and an `import type` would erase them.
+  - `no-unused-vars` allows an argument whose name starts with `_`. A handler declares its query DTO so the validation pipe checks the query, even when it reads no parameter.
 - **Prettier** formats code and JSON. Markdown is excluded, because Prettier would realign every table in the documents.
 
 ## Configuration
@@ -42,6 +43,11 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - It ignores any id the client sends. A client's value would go into the logs unchecked, and two clients could send the same one.
   - The response header is the only place the id is kept. Later code, such as error responses and logs, reads it back from there.
   - `configureApp()` registers the middleware with `app.use()` before anything else, so unknown routes and errors get an id too.
+- **One global validation pipe checks each endpoint's query DTO** (`src/common/query-validation.ts`). It uses Nest's `ValidationPipe`, with `class-validator` and `class-transformer`.
+  - It rejects any parameter the DTO doesn't declare, with a 400 `INVALID_QUERY`. So a typo such as `fom=10-K` fails, instead of returning an unfiltered list.
+  - **Every endpoint declares a query DTO,** even one that takes no parameter. The company lookup's `CompanyQuery` is empty. Without a DTO, the pipe has nothing to check, and unknown parameters pass.
+  - **`errors[]` has one entry per broken rule,** with the parameter's name. An unknown parameter gets the message "x isn't a parameter of this endpoint." Other rules keep class-validator's message.
+  - The only validated input is a GET's query, so every validation error is an `INVALID_QUERY`.
 
 ## Logs
 

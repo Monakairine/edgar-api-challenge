@@ -1,5 +1,6 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { CompaniesService } from './companies.service';
+import { CompanyQuery } from './company-query';
 
 export interface CompanyResponse {
   data: {
@@ -14,7 +15,10 @@ export class CompaniesController {
   constructor(private readonly companies: CompaniesService) {}
 
   @Get(':ticker')
-  findByTicker(@Param('ticker') ticker: string): CompanyResponse {
+  findByTicker(
+    @Param('ticker') ticker: string,
+    @Query() _query: CompanyQuery,
+  ): CompanyResponse {
     const { cik, name, tickers } = this.companies.findByTicker(ticker);
     return { data: { cik, name, tickers } };
   }
