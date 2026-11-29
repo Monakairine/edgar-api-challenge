@@ -4,3 +4,10 @@ export class SecNotFoundError extends Error {
     this.name = 'SecNotFoundError';
   }
 }
+
+export class SecResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SecResponseError';
+  }
+}

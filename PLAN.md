@@ -153,7 +153,7 @@ test/
 
 **M3. SEC access**
 - [x] [S08. Define the SEC client contract and its fixture fake](#s08-define-the-sec-client-contract-and-its-fixture-fake)
-- [ ] [S09. Turn SEC's column arrays into typed rows](#s09-turn-secs-column-arrays-into-typed-rows)
+- [x] [S09. Turn SEC's column arrays into typed rows](#s09-turn-secs-column-arrays-into-typed-rows)
 - [ ] [S10. Call SEC over HTTP the way SEC requires](#s10-call-sec-over-http-the-way-sec-requires)
 - [ ] [S11. Pace requests under SEC's rate limit](#s11-pace-requests-under-secs-rate-limit)
 - [ ] [S12. Retry transient SEC failures](#s12-retry-transient-sec-failures)
@@ -441,8 +441,10 @@ As a developer, I want one parser from SEC's JSON to typed rows, so that SEC's q
 
 **Acceptance criteria**
 - **`src/sec/submissions-mapper.ts`** exports two plain functions:
-  - `parseSubmissions(json: unknown): CompanySubmissions` reads `cik`, `name`, `tickers`, `filings.recent` and the page names in `filings.files`.
-  - `parseSubmissionsPage(json: unknown): FilingRow[]` reads an older page, whose columns sit at the top level (K12).
+  - `parseSubmissions(json: unknown, fileName: string): CompanySubmissions` reads `cik`, `name`, `tickers`, `filings.recent` and the page names in `filings.files`.
+  - `parseSubmissionsPage(json: unknown, fileName: string): FilingRow[]` reads an older page, whose columns sit at the top level (K12).
+  - Both take the file name, so a parse error can name the file.
+- **A parse error is a `SecResponseError`** (in `src/sec/sec-errors.ts`). It names the file and the field. S10 throws the same error for a body that isn't JSON.
 - **Columns become one row per filing** (K11). If the columns have different lengths, parsing fails with an error that names the file.
 - **Each row has** `accessionNumber`, `form`, `filingDate`, `reportDate`, `acceptanceDateTime` and `primaryDocument`.
   - `""` becomes `null` for `reportDate` and `primaryDocument` (K20, K21, K25).
@@ -461,7 +463,9 @@ As a developer, I want one parser from SEC's JSON to typed rows, so that SEC's q
   - `fails on columns of different lengths`
   - `fails with a clear error when a field is missing or has the wrong type`
   - `reads Alphabet's tickers GOOGL, GOOG, GOOGM and GOOGN`
+  - `lists Apple's older page by file name`
   - `rejects a page file name that doesn't match the pattern`
+- Manual: a throwaway test parses all 54 saved files of the six companies without an error, and counts 113,738 filings.
 
 ### S10. Call SEC over HTTP the way SEC requires
 

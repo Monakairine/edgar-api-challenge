@@ -55,6 +55,16 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
 - **A 4xx gets no error entry.** It's the client's mistake, and its request entry already records the status.
 - **Tests use the same `createLogger()`.** By default, `createTestApp()` prints only warnings and errors, to keep test output readable. The log tests turn every level on and capture the output.
 
+## SEC data
+
+- **One strict parser turns SEC's JSON into typed rows** (`src/sec/submissions-mapper.ts`).
+  - It pivots SEC's column arrays into one row per filing (K11), and reads older pages, whose columns sit at the top level (K12).
+  - A missing field, a wrongly typed value, or columns of different lengths fail with a `SecResponseError` that names the file and the field. A row never gets `undefined` values.
+  - It accepts all 54 saved files of the six companies, 113,738 filings in all.
+- **`""` becomes `null` only for `reportDate` and `primaryDocument`** (K20, K25), the two fields the API returns as nullable. Other fields keep SEC's value.
+- **CIKs lose their padding at the boundary.** SEC sends `"0000320193"`, and the app uses `"320193"`, the form archive URLs use (K2).
+- **Page file names must match `CIK##########-submissions-###.json`,** because the SEC client builds request URLs from them.
+
 ## Errors
 
 - **Every error is an RFC 9457 problem with a `code`.**
