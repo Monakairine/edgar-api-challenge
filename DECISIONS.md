@@ -21,6 +21,21 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - `consistent-type-imports` stays off. Nest reads constructor parameter types at runtime, and an `import type` would erase them.
 - **Prettier** formats code and JSON. Markdown is excluded, because Prettier would realign every table in the documents.
 
+## Configuration
+
+- **Three steps, each with one owner:**
+  1. `loadEnvFile()` reads `.env` with Node's `util.parseEnv` and copies only the variables that aren't already set. So the shell's environment wins, as with Node's `--env-file`.
+  2. `parseConfig()` validates every variable and returns a typed `AppConfig`. If any is wrong, it throws one error that lists them all.
+  3. `AppModule.forRoot(config)` provides that `AppConfig` to every module.
+- **No `@nestjs/config`.**
+  - Its `forRoot()` validates as soon as `app.module.ts` is imported, and reads `.env` from the working directory. So tests couldn't skip it, CI without `SEC_USER_AGENT` would fail, and a developer's real `.env` would leak into tests.
+  - Here, tests pass a fixed `AppConfig` and never read `.env`.
+- **The loader's precedence is the app's own code, not Node's `process.loadEnvFile()`.** Jest gives each test file its own `process.env`, so a test couldn't observe what `process.loadEnvFile()` writes. Taking the target object as a parameter makes the precedence rule testable.
+- **`bootstrap()` creates the app with `abortOnError: false`.** By default, Nest calls `process.abort()` when startup fails, which ends the process with exit code 134. With the option off, `bootstrap()` logs the error and sets exit code 1.
+- **`SEC_USER_AGENT` must contain something shaped like an email address,** because SEC asks for a contact. The app doesn't check that the address is real.
+- **An empty optional variable, such as `PORT=`, means "use the default",** the same as leaving it out.
+- **`AppConfig` is an abstract class,** so Nest can use it as the injection token without `@Inject()`. `SecClient` (S08) follows the same pattern.
+
 ## Tests
 
 - **No test can reach the network.**
