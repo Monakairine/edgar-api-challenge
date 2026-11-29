@@ -160,7 +160,7 @@ test/
 
 **M4. Data in memory**
 - [x] [S13. Sort filings in SEC's order](#s13-sort-filings-in-secs-order)
-- [ ] [S14. Build one document URL per filing](#s14-build-one-document-url-per-filing)
+- [x] [S14. Build one document URL per filing](#s14-build-one-document-url-per-filing)
 - [ ] [S15. Build the snapshot](#s15-build-the-snapshot)
 - [ ] [S16. Load the six companies at startup](#s16-load-the-six-companies-at-startup)
 
@@ -590,6 +590,9 @@ As an API client, I want a working link to each filing's primary document, the s
   - `returns null without a primary document`
   - `picks 886982 for a filing listed under 1065280 and 886982`
   - `compares CIKs as numbers, not strings`
+  - `encodes each path segment on its own`
+  - `returns the only CIK of a filing listed once`
+- Manual: both example URLs appear in `investigation/sec/sources.tsv` with status 200.
 
 ### S15. Build the snapshot
 

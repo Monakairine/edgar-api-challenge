@@ -94,6 +94,12 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - 766 adjacent pairs share both a filing date and an acceptance time, and only the accession number orders them (K31).
   - Sorting all 113,738 saved filings reproduces SEC's order exactly, and a test checks it.
   - All three keys are fixed-width strings, so comparing them as strings is the same as comparing their values.
+- **Document URLs are built from three parts:** `https://www.sec.gov/Archives/edgar/data/{CIK}/{accession number without dashes}/{primaryDocument}` (`src/store/document-url.ts`).
+  - **CIK:** the unpadded CIK. A padded one only works through a 301 redirect (K23).
+  - **Primary document:** each segment of `primaryDocument` is encoded on its own. So the rendering folder of XML forms, such as `xslF345X06/`, stays a folder (K24).
+  - **No primary document:** the URL is `null` (#25).
+  - The two example URLs in the tests are ones SEC answered with a 200 during the investigation.
+- **A filing listed under two supported companies gets one URL: the lowest CIK's** (#13). CIKs are compared as numbers, because as strings `"1326801"` would sort before `"886982"`. This affects 4 filings, which all get Goldman Sachs's CIK.
 
 ## Errors
 
