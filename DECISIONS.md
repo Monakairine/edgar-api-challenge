@@ -78,6 +78,13 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - Requests wait in a queue, so they start in arrival order, and a failed request doesn't break the pacing.
   - The limit applies to one process.
   - The limiter takes a `Clock` (`now` and `sleep`), so its tests run on a fake clock in no time.
+- **Short SEC failures are retried (K41).**
+  - **What's retried:** network failures (`TypeError`), a 10 s timeout per attempt (`AbortSignal.timeout`, a `TimeoutError`), and 5xx answers.
+  - **How:** 3 attempts in total, with waits of 1 s and then 2 s. Every attempt goes through the rate limiter, so retries count toward the limit.
+  - **What isn't:** 403 and 404, and any other thrown error, which passes through unchanged. That includes the tests' no-network guard, so its message is never hidden.
+  - **When attempts run out:** the client throws a `SecUnavailableError` with the URL, the number of attempts and the last cause. Only the startup load can meet it, and it stops the app, so no endpoint returns a 502.
+  - **Transient errors are recognised by `name`, not `instanceof`.** Under Jest, an error created by Node's internals, such as `fetch`'s `TypeError`, comes from another realm and fails `instanceof TypeError`; a throwaway test confirmed it. The name check works in both places.
+  - **The waits use the same injected `Clock` as the limiter,** so the tests run on fake time.
 - **`fetch` is injected through a `FETCH` token,** so the client's tests use recorded responses. The SEC module binds it to a wrapper that looks up the global `fetch` on each call, so the test setup's no-network guard also blocks the real client.
 
 ## Errors

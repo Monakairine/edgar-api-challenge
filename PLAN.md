@@ -156,7 +156,7 @@ test/
 - [x] [S09. Turn SEC's column arrays into typed rows](#s09-turn-secs-column-arrays-into-typed-rows)
 - [x] [S10. Call SEC over HTTP the way SEC requires](#s10-call-sec-over-http-the-way-sec-requires)
 - [x] [S11. Pace requests under SEC's rate limit](#s11-pace-requests-under-secs-rate-limit)
-- [ ] [S12. Retry transient SEC failures](#s12-retry-transient-sec-failures)
+- [x] [S12. Retry transient SEC failures](#s12-retry-transient-sec-failures)
 
 **M4. Data in memory**
 - [ ] [S13. Sort filings in SEC's order](#s13-sort-filings-in-secs-order)
@@ -531,6 +531,8 @@ As someone running the API, I want short SEC failures retried, so that one bad r
   - a timeout of 10 s per attempt, which `AbortSignal.timeout` reports as a `TimeoutError`;
   - a 5xx status.
 - **Any other thrown error passes through unchanged and isn't retried.** That includes the no-network guard's error from S02.
+- **Transient errors are recognised by `name`,** not `instanceof`: under Jest, errors from Node's internals come from another realm and fail `instanceof` (checked with a throwaway test).
+- **The waits use the injected `Clock`** (the `CLOCK` token), the same one the limiter uses.
 - **Attempts:** 3 in total. The client waits 1 s before the second attempt and 2 s before the third.
 - **Every attempt goes through the limiter,** so retries count toward the rate limit.
 - **403 and 404 are never retried.**
@@ -548,6 +550,8 @@ As someone running the API, I want short SEC failures retried, so that one bad r
   - `does not retry a 403 or a 404`
   - `waits 1 s, then 2 s`
   - `counts retries toward the rate limit`
+  - `gives each attempt its own timeout signal`
+- The S10 test for "any other status" uses a 429, because a 503 is now retried.
 
 ## M4. Data in memory
 

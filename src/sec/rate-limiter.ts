@@ -5,6 +5,9 @@ export interface Clock {
   sleep(milliseconds: number): Promise<void>;
 }
 
+// An interface can't be an injection token, so the clock gets this one.
+export const CLOCK = Symbol('CLOCK');
+
 export const systemClock: Clock = {
   now: () => performance.now(),
   sleep: (milliseconds) =>
