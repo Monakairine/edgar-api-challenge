@@ -21,6 +21,17 @@ export class SecForbiddenError extends Error {
   }
 }
 
+export class SecUnavailableError extends Error {
+  constructor(
+    readonly url: string,
+    readonly attempts: number,
+    cause: unknown,
+  ) {
+    super(`SEC didn't answer ${url} after ${attempts} attempts.`, { cause });
+    this.name = 'SecUnavailableError';
+  }
+}
+
 export class SecRequestError extends Error {
   constructor(
     message: string,
