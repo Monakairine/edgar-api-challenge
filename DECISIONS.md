@@ -100,6 +100,12 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - **No primary document:** the URL is `null` (#25).
   - The two example URLs in the tests are ones SEC answered with a 200 during the investigation.
 - **A filing listed under two supported companies gets one URL: the lowest CIK's** (#13). CIKs are compared as numbers, because as strings `"1326801"` would sort before `"886982"`. This affects 4 filings, which all get Goldman Sachs's CIK.
+- **All loaded data sits in one read-only snapshot** (`buildSnapshot()` in `src/store/snapshot.ts`). It holds three indexes: companies by ticker, each company's sorted filings by CIK, and filings by accession number.
+  - The types make every map and list read-only. A refresh (S27) builds a new snapshot instead of changing the current one.
+  - **A shared filing is one object.** The accession index and both companies' lists hold the same `Filing`, so its URL is the same in every endpoint.
+  - **Its two copies agree on every field.** A check of the saved files found the 4 shared filings identical under both companies, so the snapshot keeps the first copy. Two are Meta's and Goldman Sachs's, two are Netflix's and Goldman Sachs's.
+  - **Each filing lists its companies sorted by CIK as numbers,** so the first company is the one in the URL.
+  - **A ticker listed under two companies makes the build fail.** A lookup would otherwise have to guess the company. The six companies' 14 tickers are all different.
 
 ## Errors
 

@@ -161,7 +161,7 @@ test/
 **M4. Data in memory**
 - [x] [S13. Sort filings in SEC's order](#s13-sort-filings-in-secs-order)
 - [x] [S14. Build one document URL per filing](#s14-build-one-document-url-per-filing)
-- [ ] [S15. Build the snapshot](#s15-build-the-snapshot)
+- [x] [S15. Build the snapshot](#s15-build-the-snapshot)
 - [ ] [S16. Load the six companies at startup](#s16-load-the-six-companies-at-startup)
 
 **M5. Endpoints**
