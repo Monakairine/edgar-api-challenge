@@ -43,6 +43,18 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - The response header is the only place the id is kept. Later code, such as error responses and logs, reads it back from there.
   - `configureApp()` registers the middleware with `app.use()` before anything else, so unknown routes and errors get an id too.
 
+## Logs
+
+- **Structured JSON, one object per line,** so a log platform can index the logs in production.
+  - Nest's built-in `ConsoleLogger` does it with `json`, `structuredParams` and `flattenParams`, so there's no extra dependency. A check on Nest 12 confirmed the options behave as documented.
+  - `bootstrap()` installs the logger before it parses the configuration, so even a configuration error is JSON.
+- **One entry per request,** with `requestId`, `method`, `path`, `query`, `status` and `durationMs`.
+  - It's written when the response finishes.
+  - The query is logged in full, because no parameter carries personal data.
+- **A 500 adds an error entry with the error nested as `error: { name, message, stack }`.** With `flattenParams`, Nest drops any field whose name clashes with its own, such as `message`. A check confirmed it, so the error can't sit at the top level.
+- **A 4xx gets no error entry.** It's the client's mistake, and its request entry already records the status.
+- **Tests use the same `createLogger()`.** By default, `createTestApp()` prints only warnings and errors, to keep test output readable. The log tests turn every level on and capture the output.
+
 ## Errors
 
 - **Every error is an RFC 9457 problem with a `code`.**

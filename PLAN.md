@@ -65,7 +65,7 @@ No other document fixes these details. All eleven are confirmed.
 src/
   main.ts                       calls bootstrap(process.env)
   bootstrap.ts                  validates the config, creates the app, sets exit code 1 on failure
-  logger.ts                     createLogger(): the JSON logger that bootstrap and the tests share
+  logger.ts                     createLogger() and errorFields(): the JSON logger that bootstrap and the tests share
   app.module.ts                 AppModule.forRoot(config)
   app.setup.ts                  APP_OPTIONS and configureApp(): middleware, /v1 prefix, pipes, filter, /docs
   config/
@@ -76,6 +76,7 @@ src/
   common/                       only code that two or more modules use
     problem-details/            problem body, codes, error classes, exception filter
     request-id/                 X-Request-Id middleware and the request log
+    request-url.ts              pathOf() and queryOf(): the full path and the query of a request
   sec/
     sec-client.ts               abstract SecClient: the contract and the injection token
     http-sec-client.ts          the real client: URLs, User-Agent, status handling, retries
@@ -148,7 +149,7 @@ test/
 - [x] [S04. Read and validate the configuration at startup](#s04-read-and-validate-the-configuration-at-startup)
 - [x] [S05. Add a request id to every response](#s05-add-a-request-id-to-every-response)
 - [x] [S06. Return one problem shape for every error](#s06-return-one-problem-shape-for-every-error)
-- [ ] [S07. Log in JSON with the request id](#s07-log-in-json-with-the-request-id)
+- [x] [S07. Log in JSON with the request id](#s07-log-in-json-with-the-request-id)
 
 **M3. SEC access**
 - [ ] [S08. Define the SEC client contract and its fixture fake](#s08-define-the-sec-client-contract-and-its-fixture-fake)
@@ -377,7 +378,8 @@ As someone operating the API, I want structured JSON logs with the request id, s
 **Acceptance criteria**
 - **All logs are JSON, one object per line** (P8).
   - `createLogger()` in `src/logger.ts` builds Nest's built-in `ConsoleLogger` with `json`, `structuredParams` and `flattenParams` set.
-  - `bootstrap()` and `createTestApp()` both use it, so the tests check the production logger.
+  - `bootstrap()` and `createTestApp()` both use it, so the tests check the production logger. `createTestApp()` prints only warnings and errors by default, and the log tests turn every level on.
+  - `bootstrap()` installs it with `Logger.overrideLogger()` before parsing the configuration, so a configuration error is JSON too.
   - The startup messages, the request entries and the errors all go through it.
 - **After each response,** the app logs one entry with `requestId`, `method`, `path`, `query`, `status` and `durationMs`. Nest adds `level`, `pid`, a numeric `timestamp` and `context`. For example:
   ```json
@@ -387,7 +389,7 @@ As someone operating the API, I want structured JSON logs with the request id, s
 - **A 500 also logs an error entry** with the same `requestId`, the `code` (`INTERNAL_ERROR`) and `error: { name, message, stack }`. The error is nested, so its `message` can't clash with the entry's own `message`.
 - **A 4xx is logged only as a request entry,** without a stack, because it's the client's error.
 - The request log lives in `src/common/request-id/`, next to the middleware that creates the id.
-- **If Nest 12's JSON options don't behave as its docs say,** use `nestjs-pino` instead, and record the extra dependency in `DECISIONS.md`.
+- **Nest 12's JSON options behave as its docs say,** which a check at the start of the story confirmed, so there's no `nestjs-pino`. The check also confirmed that `flattenParams` drops a field whose name clashes with Nest's own, such as `message`.
 
 **Tests**
 - `test/e2e/request-log.e2e-spec.ts`, which captures standard output:
