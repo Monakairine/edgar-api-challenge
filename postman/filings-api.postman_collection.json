@@ -1,0 +1,734 @@
+{
+  "info": {
+    "name": "Filings API",
+    "description": "The read-only Filings API over SEC EDGAR filings for six companies. Start the app with `npm start`, then run the collection in order. `baseUrl` defaults to http://localhost:3000. Every request checks its status, and error requests check the problem `code`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('has an X-Request-Id header', () => pm.response.to.have.header('X-Request-Id'));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "nextCursor",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Companies",
+      "description": "GET /v1/companies/{ticker}: one company, found by any of its tickers.",
+      "item": [
+        {
+          "name": "Look up a company by ticker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns Apple inside data', () => {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.expect(data.cik).to.eql('320193');",
+                  "  pm.expect(data.tickers).to.include('AAPL');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL"]
+            },
+            "description": "The ticker is trimmed and uppercased, then matched exactly against the tickers SEC lists for the six companies."
+          }
+        },
+        {
+          "name": "Look up a company by any of its tickers, in any case",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns Alphabet', () => pm.expect(pm.response.json().data.cik).to.eql('1652044'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/googm",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "googm"]
+            },
+            "description": "`googm` is one of Alphabet's four tickers, written in lowercase."
+          }
+        },
+        {
+          "name": "Unknown ticker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 404', () => pm.response.to.have.status(404));",
+                  "pm.test('returns a problem with the code TICKER_NOT_FOUND', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('TICKER_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/FB",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "FB"]
+            },
+            "description": "A retired ticker, such as Meta's old `FB`, or a company outside the six gets a 404."
+          }
+        },
+        {
+          "name": "Unknown query parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 400', () => pm.response.to.have.status(400));",
+                  "pm.test('returns a problem with the code INVALID_QUERY', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_QUERY');",
+                  "});",
+                  "pm.test('names x in errors', () => pm.expect(pm.response.json().errors[0].parameter).to.eql('x'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL?x=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL"],
+              "query": [
+                {
+                  "key": "x",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "The lookup takes no query parameters. `errors` names each unknown one."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filings",
+      "description": "GET /v1/companies/{ticker}/filings: a company's filings, newest first, one page at a time. Run the folder in order: \"Next page\" and \"Cursor from another company's list\" use the cursor that \"First page\" saves.",
+      "item": [
+        {
+          "name": "First page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('returns 2 filings and a cursor', () => {",
+                  "  pm.expect(body.data).to.have.lengthOf(2);",
+                  "  pm.expect(body.page).to.include({ limit: 2 });",
+                  "  pm.expect(body.page.nextCursor).to.be.a('string');",
+                  "});",
+                  "pm.collectionVariables.set('nextCursor', body.page.nextCursor);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL/filings?limit=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL", "filings"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Saves `page.nextCursor` in the collection variable `nextCursor`."
+          }
+        },
+        {
+          "name": "Next page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns the next 2 filings', () => pm.expect(pm.response.json().data).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL/filings?limit=2&cursor={{nextCursor}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL", "filings"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "2"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{nextCursor}}"
+                }
+              ]
+            },
+            "description": "Sends the saved cursor. `limit` may differ from the first page's, and any filters must repeat the first page's."
+          }
+        },
+        {
+          "name": "Filter by form type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns only 10-K filings', () => {",
+                  "  const forms = pm.response.json().data.map((filing) => filing.form);",
+                  "  pm.expect(forms).to.not.be.empty;",
+                  "  forms.forEach((form) => pm.expect(form).to.eql('10-K'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL/filings?form=10-K",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL", "filings"],
+              "query": [
+                {
+                  "key": "form",
+                  "value": "10-K"
+                }
+              ]
+            },
+            "description": "`form` is trimmed, uppercased and matched exactly. `10-K` doesn't match `10-K/A`."
+          }
+        },
+        {
+          "name": "Filter by a form type with a space",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns only DEF 14A filings', () => {",
+                  "  pm.response.json().data.forEach((filing) => pm.expect(filing.form).to.eql('DEF 14A'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL/filings?form=DEF%2014A",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL", "filings"],
+              "query": [
+                {
+                  "key": "form",
+                  "value": "DEF%2014A"
+                }
+              ]
+            },
+            "description": "A space in a form type is URL-encoded, as in `DEF%2014A`."
+          }
+        },
+        {
+          "name": "Filter by filing date range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns only filings in the range', () => {",
+                  "  pm.response.json().data.forEach((filing) => {",
+                  "    pm.expect(filing.filingDate >= '2026-01-01' && filing.filingDate <= '2026-06-30').to.be.true;",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL/filings?filingDateFrom=2026-01-01&filingDateTo=2026-06-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL", "filings"],
+              "query": [
+                {
+                  "key": "filingDateFrom",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "filingDateTo",
+                  "value": "2026-06-30"
+                }
+              ]
+            },
+            "description": "`filingDateFrom` and `filingDateTo` are inclusive `YYYY-MM-DD` dates on `filingDate`."
+          }
+        },
+        {
+          "name": "Filter by form and date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns the one SC 13G with Goldman Sachs\\'s CIK in its URL', () => {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.expect(data).to.have.lengthOf(1);",
+                  "  pm.expect(data[0].accessionNumber).to.eql('0000769993-05-000151');",
+                  "  pm.expect(data[0].primaryDocumentUrl).to.include('/edgar/data/886982/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/NFLX/filings?form=SC%2013G&filingDateFrom=2005-02-08&filingDateTo=2005-02-08",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "NFLX", "filings"],
+              "query": [
+                {
+                  "key": "form",
+                  "value": "SC%2013G"
+                },
+                {
+                  "key": "filingDateFrom",
+                  "value": "2005-02-08"
+                },
+                {
+                  "key": "filingDateTo",
+                  "value": "2005-02-08"
+                }
+              ]
+            },
+            "description": "Goldman Sachs's SC 13G about Netflix. It's listed under both companies, and its URL uses the lower CIK, Goldman Sachs's."
+          }
+        },
+        {
+          "name": "A range with no filings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns an empty page', () => {",
+                  "  pm.expect(pm.response.json()).to.eql({ data: [], page: { limit: 20, nextCursor: null } });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/GOOGL/filings?filingDateTo=2015-10-01",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "GOOGL", "filings"],
+              "query": [
+                {
+                  "key": "filingDateTo",
+                  "value": "2015-10-01"
+                }
+              ]
+            },
+            "description": "Alphabet's history starts on 2015-10-02, so this range is empty. An empty list is still a 200."
+          }
+        },
+        {
+          "name": "Invalid limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 400', () => pm.response.to.have.status(400));",
+                  "pm.test('returns a problem with the code INVALID_QUERY', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_QUERY');",
+                  "});",
+                  "pm.test('names limit in errors', () => pm.expect(pm.response.json().errors[0].parameter).to.eql('limit'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL/filings?limit=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL", "filings"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "`limit` is a whole number from 1 to 100."
+          }
+        },
+        {
+          "name": "Reversed date range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 400', () => pm.response.to.have.status(400));",
+                  "pm.test('returns a problem with the code INVALID_QUERY', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_QUERY');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL/filings?filingDateFrom=2026-02-01&filingDateTo=2026-01-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL", "filings"],
+              "query": [
+                {
+                  "key": "filingDateFrom",
+                  "value": "2026-02-01"
+                },
+                {
+                  "key": "filingDateTo",
+                  "value": "2026-01-31"
+                }
+              ]
+            },
+            "description": "A `filingDateFrom` after the `filingDateTo` gets a 400."
+          }
+        },
+        {
+          "name": "Cursor from another company's list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 400', () => pm.response.to.have.status(400));",
+                  "pm.test('returns a problem with the code INVALID_QUERY', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_QUERY');",
+                  "});",
+                  "pm.test('names cursor in errors', () => pm.expect(pm.response.json().errors[0].parameter).to.eql('cursor'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/NFLX/filings?cursor={{nextCursor}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "NFLX", "filings"],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{nextCursor}}"
+                }
+              ]
+            },
+            "description": "Sends the cursor that \"First page\" saved from Apple's list to Netflix's list."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filing lookup",
+      "description": "GET /v1/filings/{accessionNumber}: one filing and the supported companies that list it.",
+      "item": [
+        {
+          "name": "Get a filing by accession number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('lists Goldman Sachs, then Netflix', () => {",
+                  "  const ciks = pm.response.json().data.companies.map((company) => company.cik);",
+                  "  pm.expect(ciks).to.eql(['886982', '1065280']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/filings/0000769993-05-000151",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "filings", "0000769993-05-000151"]
+            },
+            "description": "`companies` is sorted by CIK as numbers. This SC 13G is listed under Goldman Sachs and Netflix."
+          }
+        },
+        {
+          "name": "Malformed accession number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 400', () => pm.response.to.have.status(400));",
+                  "pm.test('returns a problem with the code INVALID_ACCESSION_NUMBER', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_ACCESSION_NUMBER');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/filings/000076999305000151",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "filings", "000076999305000151"]
+            },
+            "description": "Only the format `##########-##-######` is accepted, so the 18-digit form without dashes gets a 400."
+          }
+        },
+        {
+          "name": "Unknown accession number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 404', () => pm.response.to.have.status(404));",
+                  "pm.test('returns a problem with the code FILING_NOT_FOUND', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('FILING_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/filings/0001288776-15-000008",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "filings", "0001288776-15-000008"]
+            },
+            "description": "Google Inc.'s 2014 10-K. Its CIK, 1288776, isn't one of the six."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other errors",
+      "description": "Errors any route can return. Every error is an RFC 9457 problem with a `code` and a `requestId`.",
+      "item": [
+        {
+          "name": "Unknown route",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 404', () => pm.response.to.have.status(404));",
+                  "pm.test('returns a problem with the code ROUTE_NOT_FOUND', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('ROUTE_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/unknown",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "unknown"]
+            },
+            "description": "No endpoint matches the path."
+          }
+        },
+        {
+          "name": "Wrong method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 404', () => pm.response.to.have.status(404));",
+                  "pm.test('returns a problem with the code ROUTE_NOT_FOUND', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('ROUTE_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/AAPL",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "AAPL"]
+            },
+            "description": "Every endpoint is a GET."
+          }
+        },
+        {
+          "name": "Undecodable path",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 400', () => pm.response.to.have.status(400));",
+                  "pm.test('returns a problem with the code INVALID_PATH', () => {",
+                  "  pm.response.to.have.header('Content-Type', /^application\\/problem\\+json/);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_PATH');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/companies/%E0%A4%A",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "companies", "%E0%A4%A"]
+            },
+            "description": "A malformed `%` escape. If Postman re-encodes it, turn off its automatic URL encoding for this request."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Docs",
+      "description": "The OpenAPI document, outside /v1. The Swagger UI is at {{baseUrl}}/docs.",
+      "item": [
+        {
+          "name": "OpenAPI document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('lists the three /v1 paths', () => pm.expect(Object.keys(pm.response.json().paths)).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/docs-json",
+              "host": ["{{baseUrl}}"],
+              "path": ["docs-json"]
+            },
+            "description": "The JSON document, for example to generate a client."
+          }
+        }
+      ]
+    }
+  ]
+}
