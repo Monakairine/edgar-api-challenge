@@ -350,3 +350,4 @@ GitHub Actions runs these five checks on every push to `main` and on every pull 
 - [DECISIONS.md](DECISIONS.md): what's built, the main decisions with their reasons, what's skipped and what's next.
 - [investigation/sec-edgar-findings.md](investigation/sec-edgar-findings.md): how SEC EDGAR behaves, with sources.
 - [investigation/implementation-quirks.md](investigation/implementation-quirks.md): the SEC quirks the code handles, with examples.
+- [PROMPT_LOG.md](PROMPT_LOG.md): the AI conversation behind the project, from the first prompt, with the tool calls the assistant made.
