@@ -56,6 +56,14 @@ The OpenAPI document describes every endpoint, parameter, response and error cod
 
 Both live outside `/v1`.
 
+[postman/filings-api.postman_collection.json](postman/filings-api.postman_collection.json) is a Postman collection with a request for every endpoint and every error code. To use it:
+
+1. Import the file into Postman.
+2. Start the app with `npm start`.
+3. Run the collection. Its `baseUrl` variable is `http://localhost:3000`.
+
+Every request has tests that check its status, and its problem `code` if it's an error. Run the requests in order, because "First page" saves the cursor that "Next page" uses. An e2e test (`test/e2e/postman-collection.e2e-spec.ts`) sends the same requests to the app and checks the same statuses, so the collection stays in step with the API.
+
 ### Look up a company by ticker
 
 ```bash
