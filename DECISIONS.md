@@ -20,6 +20,7 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - The rules include `no-floating-promises` and `no-unsafe-*`. NestJS 12's project generator sets up oxlint instead, and this project keeps ESLint.
   - `consistent-type-imports` stays off. Nest reads constructor parameter types at runtime, and an `import type` would erase them.
   - `no-unused-vars` allows an argument whose name starts with `_`. A handler declares its query DTO so the validation pipe checks the query, even when it reads no parameter.
+- **Scarf's install analytics are off** (`"scarfSettings": { "enabled": false }` in `package.json`). `@nestjs/swagger` depends on `swagger-ui-dist`, which depends on `@scarf/scarf`. Its install script reports each install to Scarf. The setting stops it for anyone who installs the project. npm's `allowScripts` check also holds the script back, but not every npm version has that check.
 - **Prettier** formats code and JSON. Markdown is excluded, because Prettier would realign every table in the documents.
 
 ## Configuration
@@ -168,6 +169,16 @@ How SEC EDGAR behaves, and the API contract that follows from it, are in [invest
   - class-validator's `IsISO8601` isn't used, because it also accepts other ISO forms, such as `2026-02` or `20260203`.
   - **A `filingDateFrom` after the `filingDateTo` gets a 400** whose `errors[]` entry names `filingDateFrom`. The service checks it before it looks up the company, so a bad query is a 400 for any ticker.
 - **The filters run before the pagination,** so a page holds `limit` filings that match, and the cursor's key falls inside the filtered list.
+
+## OpenAPI
+
+- **`@nestjs/swagger` serves the UI at `/docs` and the JSON document at `/docs-json`** (`src/openapi.ts`). `configureApp()` sets it up, so the app and the e2e tests serve the same document.
+  - The document is built on its first request. By then, `configureApp()` has set the `/v1` prefix, so the paths include it.
+  - Version 12.1.3. It brings many fixes to the generated schemas, including nested arrays, which the API uses for `data` and `companies`.
+- **The schemas come from decorated classes,** such as `FilingResponse`. The controllers return those types, so a field the document lists is a field the code returns. The project doesn't use the Nest CLI's Swagger plugin, so every documented property has its decorator.
+- **Each endpoint lists only the codes it can send** (`ApiProblems()` in `src/common/problem-details/api-problems.ts`). Each status gets one `application/problem+json` response whose `code` is limited to those codes. Every endpoint can also send `INTERNAL_ERROR`.
+- **The document has no 502,** because no endpoint reaches SEC.
+- **The document uses OpenAPI 3.0,** the library's default. So nullable fields carry `nullable: true`.
 
 ## Errors
 

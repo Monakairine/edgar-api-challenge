@@ -45,6 +45,13 @@ The API only reads requests' paths and queries. It doesn't parse request bodies,
 
 ## Endpoints
 
+The OpenAPI document describes every endpoint, parameter, response and error code:
+
+- **`http://localhost:3000/docs`** shows it in the Swagger UI, where you can also send requests.
+- **`http://localhost:3000/docs-json`** returns the JSON document, for example to generate a client.
+
+Both live outside `/v1`.
+
 ### Look up a company by ticker
 
 ```bash

@@ -3,6 +3,7 @@ import { ProblemDetailsFilter } from './common/problem-details/problem-details.f
 import { createQueryValidationPipe } from './common/query-validation';
 import { assignRequestId } from './common/request-id/request-id.middleware';
 import { logRequest } from './common/request-id/request-log.middleware';
+import { setupOpenApi } from './openapi';
 
 // Every endpoint is a GET, so the app doesn't parse request bodies, and a
 // malformed body can't fail a request. A POST endpoint would turn parsing back
@@ -16,4 +17,5 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('v1');
   app.useGlobalPipes(createQueryValidationPipe());
   app.useGlobalFilters(new ProblemDetailsFilter());
+  setupOpenApi(app);
 }

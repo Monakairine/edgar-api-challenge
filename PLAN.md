@@ -174,7 +174,7 @@ test/
 - [x] [S23. Get a filing by accession number](#s23-get-a-filing-by-accession-number)
 
 **M6. Documentation**
-- [ ] [S24. Publish the OpenAPI document at /docs](#s24-publish-the-openapi-document-at-docs)
+- [x] [S24. Publish the OpenAPI document at /docs](#s24-publish-the-openapi-document-at-docs)
 - [ ] [S25. Complete the README](#s25-complete-the-readme)
 - [ ] [S26. Complete the decisions note](#s26-complete-the-decisions-note)
 
