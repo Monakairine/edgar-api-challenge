@@ -176,7 +176,7 @@ test/
 **M6. Documentation**
 - [x] [S24. Publish the OpenAPI document at /docs](#s24-publish-the-openapi-document-at-docs)
 - [x] [S25. Complete the README](#s25-complete-the-readme)
-- [ ] [S26. Complete the decisions note](#s26-complete-the-decisions-note)
+- [x] [S26. Complete the decisions note](#s26-complete-the-decisions-note)
 
 **M7. After the first version**
 - [ ] [S27. Refresh the data periodically](#s27-refresh-the-data-periodically)
