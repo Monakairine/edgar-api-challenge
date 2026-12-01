@@ -341,7 +341,7 @@ As an API client, I want every error in the same JSON shape, so that I can handl
   | `ROUTE_NOT_FOUND` | 404 | No endpoint matches the method and path, such as `POST /v1/companies/AAPL`. |
   | `INTERNAL_ERROR` | 500 | An unexpected error. |
 
-  No endpoint calls SEC while the data loads at startup, so there's no 502 and no code for SEC failures. One is added together with the first loading strategy that lets a request reach SEC (see Later).
+  No endpoint calls SEC while the data loads at startup, so there's no 502 and no code for SEC failures. One is added together with the first loading strategy that lets a request reach SEC.
 
 - **The codes are part of the contract.** Renaming a code would break clients, but adding one doesn't. The README tells clients to treat an unknown code like its HTTP status.
 - A validation error adds `errors: [{ parameter, message }]`.
@@ -908,12 +908,28 @@ As an API client, I want new filings to appear without a restart, so that the da
 
 ## Later
 
-These ideas are outside this plan. Each can be added without breaking clients.
+These ideas are for future work. Apps that use the API today could keep using it as they do now.
 
-- A database or a persistent cache behind `FilingStore`.
-- `GET /v1/companies/{ticker}/filings/{accessionNumber}`, which returns one company's copy of a filing (#13).
-- `acceptanceDateTime` as a new response field (#5).
-- Several `form` values in one request.
-- Refreshing only `recent` often, and skipping refreshes outside EDGAR's hours (Monday to Friday, 06:00–22:00 ET).
-- Starting to listen before the load finishes. A request could then reach SEC, so this step adds a 502 problem with a new code such as `SEC_UNAVAILABLE`.
-- Each filing's parties and their roles, from the filing's header (#14).
+### Download SEC data once and share it
+
+Today, the API downloads 54 files from the SEC before it can answer requests. Suppose we start the same API on a second server to handle more traffic. That server has its own memory, so it downloads the same 54 files again.
+
+This creates three problems.
+
+- **We download the same data twice.** Starting the API on two servers takes 108 requests. Both servers share the SEC's limit of 10 requests per second.
+- **Starting the API depends on the SEC.** If the SEC is down, a server that already has the data can keep answering requests. But starting the API on another server, deploying new code, or restarting after a crash fails until the SEC is back.
+- **The servers can give different answers.** Suppose the SEC publishes a filing between the two downloads. A customer who reaches the first server sees the older list. A customer who reaches the second sees the new filing. The same can happen if each server updates its data on its own schedule, as proposed in S27.
+
+Instead, one task would download the SEC files on a schedule. After checking every file, it would combine their data into one shared file. If any download or check failed, the previous file would stay available.
+
+Each server would read that shared file when it starts and check for updates while it runs. So a new server could start even when the SEC is down, using the data already saved. One server might see an update a little earlier than another, but both read the same file, so they end up with the same data.
+
+For six companies, one file is enough. The data fits in memory, and the task replaces the whole file at once. The file could live in a service such as Amazon S3. A database would become useful if we added many more companies, updated one filing at a time, or needed more complex searches.
+
+The endpoints already get their data through `FilingStore.current()`. We could replace `InMemoryFilingStore` with a store that reads the shared file. Clients would keep using the same API addresses and getting the same response format.
+
+### Smaller additions to the API
+
+- Let clients look up a filing as it appears under a particular company with `GET /v1/companies/{ticker}/filings/{accessionNumber}` (#13). A client could then check in one call whether a filing belongs to that company.
+- Add `acceptanceDateTime` to show when the SEC accepted a filing (#5). `filingDate` gives only the day, so clients can't tell which of two filings from the same day came first.
+- Let clients request several `form` values at once, such as `10-K` and `10-Q`. Today a client needs one request for each form.
