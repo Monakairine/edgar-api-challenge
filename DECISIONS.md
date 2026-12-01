@@ -60,9 +60,8 @@ What the Filings API is, the main decisions behind it, what it leaves out, and w
 ## What's next
 
 1. **Refresh the data periodically (S27).** PLAN.md holds a draft of it, but it isn't defined yet. Its details, including the interval's default, are still to be decided.
-2. **Then, from the ideas in PLAN.md's "Later" section,** each of which adds to the API without breaking clients:
-   - a database or a persistent cache behind `FilingStore`;
+2. **Then, from the ideas in PLAN.md's "Later" section,** none of which changes the API for today's clients:
+   - downloading SEC's data once, into a shared file that every server reads, so that starting a server doesn't depend on SEC;
    - `GET /v1/companies/{ticker}/filings/{accessionNumber}` for one company's copy of a filing ([#13](investigation/sec-edgar-findings.md#open-questions-not-answered-yet));
    - `acceptanceDateTime` as a response field ([#5](investigation/sec-edgar-findings.md#open-questions-not-answered-yet));
-   - several `form` values in one request;
-   - starting to listen before the load finishes, with a 502 code such as `SEC_UNAVAILABLE`.
+   - several `form` values in one request.
