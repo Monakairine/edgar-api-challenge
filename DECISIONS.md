@@ -37,7 +37,7 @@ What the Filings API is, the main decisions behind it, what it leaves out, and w
 ### SEC access
 
 - **The User-Agent comes from `SEC_USER_AGENT`, which is required at startup** ([K40](investigation/implementation-quirks.md#k40-a-declared-user-agent-is-required-and-enforcement-differs-by-host)). SEC blocks undeclared clients, and the contact never appears in the code.
-- **One limiter starts requests at least 1000/N ms apart,** where N is `SEC_MAX_REQUESTS_PER_SECOND` (5 by default, 10 at most). SEC allows 10 per second per IP address and sends no rate-limit headers ([K41](investigation/implementation-quirks.md#k41-10-requests-per-second-across-all-machines-no-rate-limit-headers-and-transient-5xx)). The limit applies to one process.
+- **One limiter starts requests at least 1000/N ms apart,** where N is `SEC_MAX_REQUESTS_PER_SECOND` (5 by default, 10 at most). SEC allows 10 per second per user, across all of the user's machines, and sends no rate-limit headers ([K41](investigation/implementation-quirks.md#k41-10-requests-per-second-across-all-machines-no-rate-limit-headers-and-transient-5xx)). The limit applies to one process.
 - **Short failures are retried:** 3 attempts, with waits of 1 s and 2 s and a 10 s timeout each, for network errors, timeouts and 5xx answers ([#23](investigation/sec-edgar-findings.md#open-questions-not-answered-yet), [K41](investigation/implementation-quirks.md#k41-10-requests-per-second-across-all-machines-no-rate-limit-headers-and-transient-5xx), [K42](investigation/implementation-quirks.md#k42-secs-error-responses-arent-json-and-a-200-doesnt-mean-company)). Retries go through the limiter, so they count toward the limit. A 403 or 404 isn't retried.
 
 ### Tooling and configuration
